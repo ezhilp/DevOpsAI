@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - github.com/your-org/devops-ai-kustomize/base?ref=v1.0.0
+
+components:
+  - github.com/your-org/devops-ai-kustomize/components/ingress?ref=v1.0.0
+  - github.com/your-org/devops-ai-kustomize/components/monitoring?ref=v1.0.0
+
+namespace: devops-ai-prod
+
+images:
+  - name: ghcr.io/your-org/devops-ai-api
+    newTag: v1.2.0
+  - name: ghcr.io/your-org/mcp-k8s-read
+    newTag: v0.8.0
+
+patches:
+  - path: patches.yaml
