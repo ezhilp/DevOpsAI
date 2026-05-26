@@ -1,4 +1,5 @@
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from app.requests import get_pod_request, get_node_request, get_ingress_request, get_service_request
 from app.pod import get_pod_details as fetch_pod_details, get_pod_deployment as fetch_pod_deployment
 from app.node import get_node_details as fetch_node_details
@@ -8,7 +9,13 @@ from app.logger import get_logger
 from typing import Any
 
 
-mcp = FastMCP("cluster-tools")
+# mcp = FastMCP("cluster-tools")
+mcp = FastMCP(
+    "mcp-k8s-read",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=False
+    )
+)
 
 logger = get_logger(__name__)
 

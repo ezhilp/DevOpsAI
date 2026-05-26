@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:17
+    container_name: mcpjungle-db
+    environment:
+      POSTGRES_USER: mcpjungle
+      POSTGRES_PASSWORD: mcpjungle
+      POSTGRES_DB: mcpjungle
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=mcpjungle pg_isready -U mcpjungle"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+  mcpjungle:
+    image: ghcr.io/mcpjungle/mcpjungle:${MCPJUNGLE_IMAGE_TAG:-latest-stdio}
+    container_name: mcpjungle-server
+    environment:
+      DATABASE_URL: postgres://mcpjungle:mcpjungle@db:5432/mcpjungle
+      SERVER_MODE: ${SERVER_MODE:-development}
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      MCP_SERVER_INIT_REQ_TIMEOUT_SEC: ${MCP_SERVER_INIT_REQ_TIMEOUT_SEC:-30}
+    ports:
+      - "${MCPJUNGLE_HOST_PORT:-8080}:8080"
+    volumes:
+      - .:/host:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+    networks:
+      - mcp-network
+
+# This service is for development and testing purposes, allowing us to read Kubernetes resources from within the cluster.
+  mcp-k8s-read:
+    build:
+      context: ../mcp/k8s-read
+      dockerfile: Dockerfile
+    image: mcp-k8s-read:${MCPK8SREAD_IMAGE_TAG:-v0.0.1}
+    container_name: mcp-k8s-read-server
+    environment:
+      KUBE_CONFIG_FILE_PATH: /home/appuser/.kube/config
+      MCP_ALLOW_REMOTE: true
+      MCP_DISABLE_REBINDING_PROTECTION: true
+    ports:
+      - "${MCP_K8S_READ_HOST_PORT:-8000}:8000"
+    volumes:
+      - "C:/Users/reach/.kube/config-docker:/home/appuser/.kube/config:ro"
+    restart: always
+    networks:
+      - mcp-network
+
+volumes:
+  db_data:
+
+networks:
+  mcp-network:
+    name: mcp-network
