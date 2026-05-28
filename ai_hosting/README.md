@@ -1,21 +1,29 @@
-# Tools need to be hosted for Devlopement and Production
-## Tools
-* [Ollama](https://ollama.com/) - Hosts the LLM models
-* [Open WebUI](https://openwebui.com/) - UI which connects to LLM
-* [n8n](https://n8n.io/) - AI workworkflow which connects to variaous sources
+# AI Hosting
 
-## LLM model import
-* Download LLM models in ollama `docker exec -it ollama ollama pull <MODEL_NAME>
-* Few models list
-    * qwen2.5-coder:1.5b
-    * qwen2.5-coder:3b
-    * qwen3.5:4b
-    * llama3.2:3b
+This folder contains the local Docker Compose setup for DevOpsAI AI hosting tools.
 
-## Check enpoints
-* Ollama - 127.0.0.1:11434
-* Open WebUI - 127.0.0.1:3000
-* n8n - 127.0.0.1:5678
+See [../docs/setup/ai-hosting.md](../docs/setup/ai-hosting.md) for full setup instructions.
 
-## Check Ollama models
-* Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/generate" -Method Post -ContentType "application/json" -Body '{"model":"qwen2.5-coder:1.5b","prompt":"Tell a joke","stream":false}'
+## Included Tools
+
+* [Ollama](https://ollama.com/) - Local LLM model hosting.
+* [Open WebUI](https://openwebui.com/) - Chat UI connected to local models.
+* [n8n](https://n8n.io/) - Workflow automation for chat, webhook, and integration flows.
+
+## Start
+
+```powershell
+docker compose up -d
+```
+
+## Endpoints
+
+* Ollama: `http://127.0.0.1:11434`
+* Open WebUI: `http://127.0.0.1:3000`
+* n8n: `http://127.0.0.1:5678`
+
+## Pull a Model
+
+```powershell
+docker exec -it ollama ollama pull qwen2.5-coder:1.5b
+```
