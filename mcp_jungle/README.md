@@ -9,4 +9,6 @@
 * MCP server available at localhost:8080/mcp
 * Modify the port if needed
 
+# TODO
+Codify tool groups creation
 

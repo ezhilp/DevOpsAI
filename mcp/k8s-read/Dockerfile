@@ -42,6 +42,7 @@ COPY --from=base /usr/local/bin /usr/local/bin
 RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
 
 COPY app ./app
+RUN echo "BUILD_MARKER_FLAT_TOOL_1234" > /BUILD_MARKER
 
 RUN chown -R appuser:appgroup /app
 USER appuser

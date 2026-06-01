@@ -1,26 +1,27 @@
+import os
+from app.logger import get_logger
+
 from langchain_ollama import ChatOllama
+from app.config import MODEL_URL, KEEP_ALIVE, MODEL, TEMPARATURE
 
-# PPROVIDERS
-OLLAMA = "ollama"
-
-# MODELS
-QWEN_2_5_1_5B = "qwen2.5-coder:1.5b"
-QWEN_2_5_3B = "qwen2.5-coder:3b"
-
+logger = get_logger(__name__)
 
 def get_llm(provider: str, model: str | None = None):
     if not model:
-        model = QWEN_2_5_1_5B
+        model = MODEL
 
     llm = ChatOllama(
             model=model, 
-            base_url="http://localhost:11434",
-            temperature=0)
+            base_url=MODEL_URL,
+            keep_alive=KEEP_ALIVE,
+            temperature=TEMPARATURE)
     
-    if provider == "ollama":
-        llm = ChatOllama(
-            model=model, 
-            base_url="http://localhost:11434",
-            temperature=0)
+    # if provider == "ollama":
+    #     llm = ChatOllama(
+    #         model=model, 
+    #         base_url=MODEL_URL,
+    #         keep_alive=KEEP_ALIVE,
+    #         temperature=TEMPARATURE)
     
+    logger.info("LLM initialized: provider=%s, model=%s, base_url=%s, keep_alive=%s, temperature=%s", provider, model, MODEL_URL, KEEP_ALIVE, TEMPARATURE)
     return llm

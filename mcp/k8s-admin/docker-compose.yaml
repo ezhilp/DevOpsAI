@@ -1,0 +1,14 @@
+services:
+  mcp-k8s-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mcp-k8s-admin:${MCPK8SADMIN_IMAGE_TAG:-v0.0.1}
+    container_name: mcp-k8s-admin-server
+    environment:
+      KUBE_CONFIG_FILE_PATH: /home/appuser/.kube/config
+    ports:
+      - "${HOST_PORT:-8002}:8000"
+    volumes:
+      - "C:/Users/reach/.kube/config-docker:/home/appuser/.kube/config:ro"
+    restart: always

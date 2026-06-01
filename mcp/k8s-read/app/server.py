@@ -1,6 +1,5 @@
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
-from app.requests import get_pod_request, get_node_request, get_ingress_request, get_service_request
 from app.pod import get_pod_details as fetch_pod_details, get_pod_deployment as fetch_pod_deployment
 from app.node import get_node_details as fetch_node_details
 from app.ingress import get_ingress_details as fetch_ingress_details
@@ -21,7 +20,11 @@ logger = get_logger(__name__)
 
 @mcp.tool(
         name="get_pod_details",
-        description="Retrieve details of a Kubernetes pod",
+        description=(
+            "Retrieve detailed read-only information for a Kubernetes pod, including "
+            "status, labels, containers, owner references, and recent events. Use this "
+            "when the user asks about a specific pod by pod name and namespace."
+        ),
         annotations={
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -29,18 +32,34 @@ logger = get_logger(__name__)
             "openWorldHint": False
         } # type: ignore
     )
-def get_pod_details(request: get_pod_request) -> dict[str, Any]:
+def get_pod_details(
+    namespace: str,
+    pod_name: str,
+    cluster_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Get Kubernetes pod details.
+
+    Args:
+        namespace: Kubernetes namespace.
+        pod_name: Kubernetes pod name.
+        cluster_id: Optional cluster id. If not provided, use the default cluster.
+    """
     logger.info(
         "Received request to get details for pod '%s' in namespace '%s' on cluster '%s'",
-        request.pod_name,
-        request.namespace,
-        request.cluster_id,
+        pod_name,
+        namespace,
+        cluster_id,
     )
-    return fetch_pod_details(cluster_id=request.cluster_id,namespace=request.namespace, pod_name=request.pod_name)
+    return fetch_pod_details(cluster_id=cluster_id, namespace=namespace, pod_name=pod_name)
 
 @mcp.tool(
         name="get_pod_deployment",
-        description="Retrieve deployment information for a Kubernetes pod",
+        description=(
+            "Find the Kubernetes Deployment that owns or manages a specific pod. Use "
+            "this when the user gives a pod name and wants to know which Deployment it "
+            "belongs to."
+        ),
         annotations={
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -48,18 +67,34 @@ def get_pod_details(request: get_pod_request) -> dict[str, Any]:
             "openWorldHint": False
         } # type: ignore
     )
-def get_pod_deployment(request: get_pod_request) -> dict[str, Any]:
+def get_pod_deployment(
+    namespace: str,
+    pod_name: str,
+    cluster_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Get the Kubernetes Deployment associated with a pod.
+
+    Args:
+        namespace: Kubernetes namespace.
+        pod_name: Kubernetes pod name to trace through ReplicaSet ownership.
+        cluster_id: Optional cluster id. If not provided, use the default cluster.
+    """
     logger.info(
         "Received request to get deployment information for pod '%s' in namespace '%s' on cluster '%s'",
-        request.pod_name,
-        request.namespace,
-        request.cluster_id,
+        pod_name,
+        namespace,
+        cluster_id,
     )
-    return fetch_pod_deployment(cluster_id=request.cluster_id, namespace=request.namespace, pod_name=request.pod_name)
+    return fetch_pod_deployment(cluster_id=cluster_id, namespace=namespace, pod_name=pod_name)
 
 @mcp.tool(
         name="get_node_details",
-        description="Retrieve details of a Kubernetes node",
+        description=(
+            "Retrieve read-only details for a Kubernetes node, including node status, "
+            "capacity, allocatable resources, labels, taints, and conditions. Use this "
+            "when the user asks about a specific node by node name."
+        ),
         annotations={
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -67,18 +102,31 @@ def get_pod_deployment(request: get_pod_request) -> dict[str, Any]:
             "openWorldHint": False
         } # type: ignore
     )
-def get_node_details(request: get_node_request) -> dict[str, Any]:
+def get_node_details(
+    node_name: str,
+    cluster_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Get Kubernetes node details.
+
+    Args:
+        node_name: Kubernetes node name.
+        cluster_id: Optional cluster id. If not provided, use the default cluster.
+    """
     logger.info(
         "Received request to get details for node '%s' on cluster '%s'",
-        request.node_name,
-        request.cluster_id,
+        node_name,
+        cluster_id,
     )
-    # return {"node_name": request.node_name, "cluster_id": request.cluster_id}
-    return fetch_node_details(cluster_id=request.cluster_id, node_name=request.node_name)
+    return fetch_node_details(cluster_id=cluster_id, node_name=node_name)
 
 @mcp.tool(
         name="get_service_details",
-        description="Retrieve details of a Kubernetes service",
+        description=(
+            "Retrieve read-only details for a Kubernetes Service, including type, "
+            "cluster IP, ports, selectors, endpoints, and related metadata. Use this "
+            "when the user asks about a specific service by service name and namespace."
+        ),
         annotations={
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -86,18 +134,34 @@ def get_node_details(request: get_node_request) -> dict[str, Any]:
             "openWorldHint": False
         } # type: ignore
     )
-def get_service_details(request: get_service_request) -> dict[str, Any]:
+def get_service_details(
+    namespace: str,
+    service_name: str,
+    cluster_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Get Kubernetes service details.
+
+    Args:
+        namespace: Kubernetes namespace.
+        service_name: Kubernetes service name.
+        cluster_id: Optional cluster id. If not provided, use the default cluster.
+    """
     logger.info(
         "Received request to get details for service '%s' in namespace '%s' on cluster '%s'",
-        request.service_name,
-        request.namespace,
-        request.cluster_id,
+        service_name,
+        namespace,
+        cluster_id,
     )
-    return fetch_service_details(cluster_id=request.cluster_id, namespace=request.namespace, service_name=request.service_name)
+    return fetch_service_details(cluster_id=cluster_id, namespace=namespace, service_name=service_name)
 
 @mcp.tool(
         name="get_ingress_details",
-        description="Retrieve details of a Kubernetes ingress",
+        description=(
+            "Retrieve read-only details for a Kubernetes Ingress, including hosts, "
+            "paths, backend services, TLS configuration, annotations, and status. Use "
+            "this when the user asks about a specific ingress by ingress name and namespace."
+        ),
         annotations={
             "readOnlyHint": True,
             "destructiveHint": False,
@@ -105,13 +169,25 @@ def get_service_details(request: get_service_request) -> dict[str, Any]:
             "openWorldHint": False
         } # type: ignore
     )
-def get_ingress_details(request: get_ingress_request) -> dict[str, Any]:
+def get_ingress_details(
+    namespace: str,
+    ingress_name: str,
+    cluster_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Get Kubernetes ingress details.
+
+    Args:
+        namespace: Kubernetes namespace.
+        ingress_name: Kubernetes ingress name.
+        cluster_id: Optional cluster id. If not provided, use the default cluster.
+    """
     logger.info(
         "Received request to get details for ingress '%s' in namespace '%s' on cluster '%s'",
-        request.ingress_name,
-        request.namespace,
-        request.cluster_id,
+        ingress_name,
+        namespace,
+        cluster_id,
     )
-    return fetch_ingress_details(cluster_id=request.cluster_id, namespace=request.namespace, ingress_name=request.ingress_name)
+    return fetch_ingress_details(cluster_id=cluster_id, namespace=namespace, ingress_name=ingress_name)
 
 app = mcp.streamable_http_app()

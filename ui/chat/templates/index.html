@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kubernetes Agent Chat</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <h1>K8s Agent</h1>
+            <p id="agentStatus">Checking agent...</p>
+          </div>
+          <button id="newChatButton" type="button" title="New chat">+</button>
+        </div>
+        <form id="agentUrlForm" class="agent-url-form">
+          <label for="agentUrlInput">Agent URL</label>
+          <div class="agent-url-row">
+            <input
+              id="agentUrlInput"
+              name="agent_url"
+              type="url"
+              placeholder="http://localhost:8010"
+              required
+            />
+            <button id="saveAgentUrlButton" type="submit">Save</button>
+          </div>
+        </form>
+        <button id="clearHistoryButton" class="clear-history-button" type="button">
+          Clear All Chat History
+        </button>
+        <div id="chatList" class="chat-list"></div>
+      </aside>
+
+      <main class="chat">
+        <header class="chat-header">
+          <div>
+            <h2 id="chatTitle">New Chat</h2>
+            <p id="threadId"></p>
+          </div>
+          <button id="deleteChatButton" type="button">Delete</button>
+        </header>
+
+        <section id="messages" class="messages" aria-live="polite"></section>
+
+        <form id="chatForm" class="composer">
+          <textarea
+            id="promptInput"
+            name="prompt"
+            rows="3"
+            placeholder="Ask about a pod, node, service, ingress, or deployment..."
+            required
+          ></textarea>
+          <button id="sendButton" type="submit">Send</button>
+        </form>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

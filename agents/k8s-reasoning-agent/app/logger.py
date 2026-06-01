@@ -4,9 +4,9 @@ import sys
 
 
 LOG_LEVEL_ENV = "LOG_LEVEL"
-DEFAULT_LOG_LEVEL = "INFO"
+DEFAULT_LOG_LEVEL = "DEBUG"
 LOG_FORMAT = "%(asctime)s %(levelname)s [%(name)s] %(message)s"
-APP_LOGGER_NAME = "k8s-read"
+APP_LOGGER_NAME = "k8s-reasoning-agent"
 
 
 def get_log_level(level_name: str | None = None) -> int:

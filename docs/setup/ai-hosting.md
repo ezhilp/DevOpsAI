@@ -32,10 +32,18 @@ docker exec -it ollama ollama pull qwen2.5-coder:1.5b
 Other useful small local models:
 
 * `qwen2.5-coder:1.5b`
-* `qwen2.5-coder:3b`
+* `qwen2.5:7b`
+* `qwen2.5-coder:7b`
+* `nomic-embed-text`
 * `llama3.2:3b`
 
 Check available models in [Ollama's model library](https://ollama.com/library).
+
+## Recommended models
+
+* Tool-calling agent/RCA  -> qwen2.5:7b or llama3.1:8b or llama3.2:3b
+* Code/YAML/Terraform     -> qwen2.5-coder:7b
+* RAG embeddings          -> nomic-embed-text
 
 ## Test Ollama
 

@@ -20,7 +20,7 @@ services:
       - mcp-network
 
   mcpjungle:
-    image: ghcr.io/mcpjungle/mcpjungle:${MCPJUNGLE_IMAGE_TAG:-latest-stdio}
+    image: ghcr.io/mcpjungle/mcpjungle:${MCPJUNGLE_IMAGE_TAG:-0.4.5}
     container_name: mcpjungle-server
     environment:
       DATABASE_URL: postgres://mcpjungle:mcpjungle@db:5432/mcpjungle
@@ -52,7 +52,45 @@ services:
     ports:
       - "${MCP_K8S_READ_HOST_PORT:-8000}:8000"
     volumes:
-      - "C:/Users/reach/.kube/config-docker:/home/appuser/.kube/config:ro"
+      - "C:/Users/reach/.kube/config:/home/appuser/.kube/config:ro"
+    restart: always
+    networks:
+      - mcp-network
+
+# This service performs Kubernetes deployment actions such as scaling and rollout restart.
+  mcp-k8s-action:
+    build:
+      context: ../mcp/k8s-action
+      dockerfile: Dockerfile
+    image: mcp-k8s-action:${MCPK8SACTION_IMAGE_TAG:-v0.0.1}
+    container_name: mcp-k8s-action-server
+    environment:
+      KUBE_CONFIG_FILE_PATH: /home/appuser/.kube/config
+      MCP_ALLOW_REMOTE: true
+      MCP_DISABLE_REBINDING_PROTECTION: true
+    ports:
+      - "${MCP_K8S_ACTION_HOST_PORT:-8001}:8000"
+    volumes:
+      - "C:/Users/reach/.kube/config:/home/appuser/.kube/config:ro"
+    restart: always
+    networks:
+      - mcp-network
+
+# This service performs generic Kubernetes admin operations such as delete and patch.
+  mcp-k8s-admin:
+    build:
+      context: ../mcp/k8s-admin
+      dockerfile: Dockerfile
+    image: mcp-k8s-admin:${MCPK8SADMIN_IMAGE_TAG:-v0.0.1}
+    container_name: mcp-k8s-admin-server
+    environment:
+      KUBE_CONFIG_FILE_PATH: /home/appuser/.kube/config
+      MCP_ALLOW_REMOTE: true
+      MCP_DISABLE_REBINDING_PROTECTION: true
+    ports:
+      - "${MCP_K8S_ADMIN_HOST_PORT:-8002}:8000"
+    volumes:
+      - "C:/Users/reach/.kube/config:/home/appuser/.kube/config:ro"
     restart: always
     networks:
       - mcp-network
