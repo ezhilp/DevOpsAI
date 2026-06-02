@@ -33,7 +33,7 @@ spec:
         - name: mcp-k8s-read
 
           image: mcp-k8s-read:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
 
           ports:
             - name: http

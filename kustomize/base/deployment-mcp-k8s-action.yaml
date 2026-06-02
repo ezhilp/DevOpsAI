@@ -32,7 +32,7 @@ spec:
       containers:
         - name: mcp-k8s-action
           image: mcp-k8s-action:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
 
           ports:
             - name: http
