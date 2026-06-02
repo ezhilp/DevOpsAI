@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 from kubernetes.client.exceptions import ApiException
 
-from app import ingress, node, pod, service
+from app import ingress, node, pod, related, service
 
 
 def ns(**kwargs):
@@ -336,6 +336,177 @@ def test_get_pod_deployment_returns_message_when_pod_has_no_replicaset(monkeypat
         "message": "Pod not owned by ReplicaSet",
     }
     apps_client.read_namespaced_replica_set.assert_not_called()
+
+
+def test_get_related_resources_finds_application_by_service_selector_and_helm_labels(monkeypatch):
+    core_client = Mock()
+    apps_client = Mock()
+    networking_client = Mock()
+
+    service_resource = ns(
+        metadata=ns(
+            name="api",
+            namespace="default",
+            labels={
+                "app.kubernetes.io/instance": "shop",
+                "app.kubernetes.io/name": "api",
+            },
+            annotations={"meta.helm.sh/release-name": "shop"},
+        ),
+        spec=ns(type="ClusterIP", cluster_ip="10.96.0.10", selector={"app": "api"}),
+    )
+    deployment_resource = ns(
+        metadata=ns(
+            name="api",
+            namespace="default",
+            labels={"app.kubernetes.io/instance": "shop"},
+            owner_references=[],
+        ),
+        spec=ns(replicas=2, selector=ns(match_labels={"app": "api"})),
+        status=ns(ready_replicas=2),
+    )
+    replica_set_resource = ns(
+        metadata=ns(
+            name="api-abc123",
+            namespace="default",
+            labels={"app": "api", "app.kubernetes.io/instance": "shop"},
+            owner_references=[ns(kind="Deployment", name="api")],
+        ),
+        spec=ns(replicas=2, selector=ns(match_labels={"app": "api"})),
+        status=ns(ready_replicas=2),
+    )
+    pod_resource = ns(
+        metadata=ns(
+            name="api-abc123-x1",
+            namespace="default",
+            labels={"app": "api", "app.kubernetes.io/instance": "shop"},
+            owner_references=[ns(kind="ReplicaSet", name="api-abc123")],
+        ),
+        spec=ns(
+            node_name="worker-1",
+            volumes=[ns(persistent_volume_claim=ns(claim_name="api-data"))],
+        ),
+        status=ns(phase="Running", pod_ip="10.244.0.20"),
+    )
+    ingress_resource = ns(
+        metadata=ns(
+            name="api",
+            namespace="default",
+            labels={"app.kubernetes.io/instance": "shop"},
+        ),
+        spec=ns(
+            rules=[
+                ns(
+                    http=ns(
+                        paths=[
+                            ns(backend=ns(service=ns(name="api")))
+                        ]
+                    )
+                )
+            ]
+        ),
+    )
+    pvc_resource = ns(
+        metadata=ns(
+            name="api-data",
+            namespace="default",
+            labels={"app.kubernetes.io/instance": "shop"},
+        ),
+        spec=ns(storage_class_name="standard", volume_name="pv-api-data"),
+        status=ns(phase="Bound"),
+    )
+    pv_resource = ns(
+        metadata=ns(name="pv-api-data", labels={}),
+        spec=ns(
+            storage_class_name="standard",
+            claim_ref=ns(namespace="default", name="api-data"),
+        ),
+        status=ns(phase="Bound"),
+    )
+
+    core_client.read_namespaced_service.return_value = service_resource
+    core_client.list_namespaced_pod.return_value = ns(items=[pod_resource])
+    core_client.list_namespaced_service.return_value = ns(items=[service_resource])
+    core_client.list_namespaced_persistent_volume_claim.return_value = ns(items=[pvc_resource])
+    core_client.list_persistent_volume.return_value = ns(items=[pv_resource])
+    apps_client.list_namespaced_deployment.return_value = ns(items=[deployment_resource])
+    apps_client.list_namespaced_replica_set.return_value = ns(items=[replica_set_resource])
+    networking_client.list_namespaced_ingress.return_value = ns(items=[ingress_resource])
+
+    get_client = Mock(
+        side_effect=[core_client, apps_client, networking_client]
+    )
+    monkeypatch.setattr(related, "get_k8s_client", get_client)
+
+    result = related.get_related_resources(
+        resource_kind="service",
+        name="api",
+        namespace="default",
+        cluster_id="cluster-a",
+    )
+
+    assert result["success"] is True
+    assert result["matched_by"]["labels"]["app.kubernetes.io/instance"] == "shop"
+    assert result["resources"]["services"][0]["name"] == "api"
+    assert result["resources"]["deployments"][0]["name"] == "api"
+    assert result["resources"]["replica_sets"][0]["name"] == "api-abc123"
+    assert result["resources"]["pods"][0]["pvc_names"] == ["api-data"]
+    assert result["resources"]["ingresses"][0]["service_names"] == ["api"]
+    assert result["resources"]["pvcs"][0]["name"] == "api-data"
+    assert result["resources"]["pvs"][0]["claim"] == {
+        "namespace": "default",
+        "name": "api-data",
+    }
+
+
+def test_get_related_resources_from_pv_uses_claim_namespace_and_pvc_name(monkeypatch):
+    core_client = Mock()
+    apps_client = Mock()
+    networking_client = Mock()
+
+    pv_resource = ns(
+        metadata=ns(name="pv-api-data", labels={}),
+        spec=ns(
+            storage_class_name="standard",
+            claim_ref=ns(namespace="default", name="api-data"),
+        ),
+        status=ns(phase="Bound"),
+    )
+    pvc_resource = ns(
+        metadata=ns(name="api-data", namespace="default", labels={}),
+        spec=ns(storage_class_name="standard", volume_name="pv-api-data"),
+        status=ns(phase="Bound"),
+    )
+    pod_resource = ns(
+        metadata=ns(name="api-pod", namespace="default", labels={}, owner_references=[]),
+        spec=ns(
+            node_name="worker-1",
+            volumes=[ns(persistent_volume_claim=ns(claim_name="api-data"))],
+        ),
+        status=ns(phase="Running", pod_ip="10.244.0.21"),
+    )
+
+    core_client.read_persistent_volume.return_value = pv_resource
+    core_client.list_namespaced_pod.return_value = ns(items=[pod_resource])
+    core_client.list_namespaced_service.return_value = ns(items=[])
+    core_client.list_namespaced_persistent_volume_claim.return_value = ns(items=[pvc_resource])
+    core_client.list_persistent_volume.return_value = ns(items=[pv_resource])
+    apps_client.list_namespaced_deployment.return_value = ns(items=[])
+    apps_client.list_namespaced_replica_set.return_value = ns(items=[])
+    networking_client.list_namespaced_ingress.return_value = ns(items=[])
+    monkeypatch.setattr(
+        related,
+        "get_k8s_client",
+        Mock(side_effect=[core_client, apps_client, networking_client]),
+    )
+
+    result = related.get_related_resources(resource_kind="pv", name="pv-api-data")
+
+    assert result["success"] is True
+    assert result["namespace"] == "default"
+    assert result["resources"]["pods"][0]["name"] == "api-pod"
+    assert result["resources"]["pvcs"][0]["name"] == "api-data"
+    assert result["resources"]["pvs"][0]["name"] == "pv-api-data"
 
 
 def test_resource_details_return_error_when_kubernetes_client_raises(monkeypatch):

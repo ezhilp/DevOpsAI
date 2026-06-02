@@ -1,0 +1,40 @@
+services:
+  k8s-reasoning-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: k8s-reasoning-agent:${K8S_REASONING_AGENT_IMAGE_TAG:-v0.0.1}
+    container_name: k8s-reasoning-agent
+    env_file:
+      - .env
+    environment:
+      # Model
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      MODEL: ${MODEL:-llama3.2:3b}
+      MODEL_URL: ${MODEL_URL:-http://host.docker.internal:11434}
+      KEEP_ALIVE: ${KEEP_ALIVE:-5m}
+      TEMPARATURE: ${TEMPARATURE:-0.1}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-30}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-1}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-800}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+      # Agent invocation
+      RECURSION_LIMIT: ${RECURSION_LIMIT:-10}
+      MAX_CONCURRENCY: ${MAX_CONCURRENCY:-4}
+      TAGS: ${TAGS:-devops-ai,k8s,local}
+
+      # Metadata
+      METADATA_ENV: ${METADATA_ENV:-dev}
+      METADATA_CLUSTER: ${METADATA_CLUSTER:-local}
+      METADATA_OWNER: ${METADATA_OWNER:-unknown}
+
+      # MCP
+      MCP_K8S_READ_URL: ${MCP_K8S_READ_URL_DOCKER:-http://host.docker.internal:8080/mcp}
+      MCP_K8S_ACTION_URL: ${MCP_K8S_ACTION_URL_DOCKER:-http://host.docker.internal:8001/mcp}
+      MCP_K8S_ADMIN_URL: ${MCP_K8S_ADMIN_URL_DOCKER:-http://host.docker.internal:8002/mcp}
+    ports:
+      - "${AGENT_HOST_PORT:-9000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

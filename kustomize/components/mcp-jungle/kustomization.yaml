@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - postgres.yaml
+  - deployment-mcp-jungle.yaml
+  - service-mcp-jungle.yaml
+  - ingress-mcp-jungle.yaml
+
+configMapGenerator:
+  - name: mcp-jungle
+    literals:
+      - SERVER_MODE=development
+      - OTEL_ENABLED=false
+      - MCP_SERVER_INIT_REQ_TIMEOUT_SEC=30
+    options:
+      labels:
+        app.kubernetes.io/name: mcp-jungle
+        app.kubernetes.io/component: mcp-gateway
+
+secretGenerator:
+  - name: mcp-jungle-postgres
+    literals:
+      - POSTGRES_USER=mcpjungle
+      - POSTGRES_PASSWORD=mcpjungle
+      - POSTGRES_DB=mcpjungle
+      - DATABASE_URL=postgres://mcpjungle:mcpjungle@mcp-jungle-postgres:5432/mcpjungle
+    options:
+      labels:
+        app.kubernetes.io/name: mcp-jungle-postgres
+        app.kubernetes.io/component: database
+
+images:
+  - name: ghcr.io/mcpjungle/mcpjungle
+    newTag: 0.4.5

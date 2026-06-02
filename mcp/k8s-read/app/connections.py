@@ -85,10 +85,14 @@ def get_k8s_client(
     if cluster_id:
         context = f"{cluster_id}-context"
 
-    api_client = config.new_client_from_config(
-        config_file=config_file_path,
-        context=context
-    )
+    if config_file_path or context:
+        api_client = config.new_client_from_config(
+            config_file=config_file_path,
+            context=context
+        )
+    else:
+        config.load_kube_config()
+        api_client = client.ApiClient()
 
     api_class = API_CLIENT_MAP.get(api_type)
 
