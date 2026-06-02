@@ -10,7 +10,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import create_react_agent
 
-from app.config import ACTION_AGENT_V1, CONFIG, OLLAMA, REASONING_AGENT_V1
+from app.config import ACTION_AGENT_V1, CONFIG, LLM_PROVIDER, REASONING_AGENT_V1
 from app.logger import get_logger
 from app.llm_factory import get_llm
 from app.tools import get_action_tools, get_reasoning_tools
@@ -88,7 +88,7 @@ async def get_supervisor():
 
     async with supervisor_lock:
         if supervisor is None:
-            supervisor = get_llm(OLLAMA)
+            supervisor = get_llm(LLM_PROVIDER)
             logger.info("K8s supervisor initialized")
         return supervisor
 
@@ -107,7 +107,7 @@ async def get_reasoning_agent():
         logger.info("Loaded %s Kubernetes reasoning tools", len(tools))
 
         reasoning_agent = create_react_agent(
-            model=get_llm(OLLAMA),
+            model=get_llm(LLM_PROVIDER),
             tools=tools,
             prompt=REASONING_SYSTEM_PROMPT,
             checkpointer=reasoning_checkpointer,
@@ -130,7 +130,7 @@ async def get_action_agent():
         logger.info("Loaded %s Kubernetes action tools", len(tools))
 
         action_agent = create_react_agent(
-            model=get_llm(OLLAMA),
+            model=get_llm(LLM_PROVIDER),
             tools=tools,
             prompt=ACTION_SYSTEM_PROMPT,
             checkpointer=action_checkpointer,
