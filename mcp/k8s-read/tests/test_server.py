@@ -79,3 +79,43 @@ def test_server_get_ingress_details_delegates_to_fetcher(monkeypatch):
         namespace="default",
         ingress_name="web",
     )
+
+
+def test_server_get_related_k8s_resources_delegates_to_fetcher(monkeypatch):
+    fetcher = Mock(return_value={"resources": {"pods": []}})
+    monkeypatch.setattr(server, "fetch_related_resources", fetcher)
+
+    assert server.get_related_k8s_resources(
+        cluster_id="cluster-a",
+        namespace="default",
+        resource_kind="service",
+        name="api",
+    ) == {"resources": {"pods": []}}
+    fetcher.assert_called_once_with(
+        cluster_id="cluster-a",
+        resource_kind="service",
+        name="api",
+        namespace="default",
+    )
+
+
+def test_server_get_related_resource_aliases_delegate_to_generic(monkeypatch):
+    generic = Mock(return_value={"ok": True})
+    monkeypatch.setattr(server, "get_related_k8s_resources", generic)
+
+    assert server.get_related_resources_for_pod("default", "api-pod", "cluster-a") == {"ok": True}
+    assert server.get_related_resources_for_service("default", "api", "cluster-a") == {"ok": True}
+    assert server.get_related_resources_for_ingress("default", "api", "cluster-a") == {"ok": True}
+    assert server.get_related_resources_for_deployment("default", "api", "cluster-a") == {"ok": True}
+    assert server.get_related_resources_for_replicaset("default", "api-abc123", "cluster-a") == {"ok": True}
+    assert server.get_related_resources_for_pvc("default", "api-data", "cluster-a") == {"ok": True}
+    assert server.get_related_resources_for_pv("pv-api-data", "default", "cluster-a") == {"ok": True}
+
+    assert generic.call_count == 7
+    generic.assert_any_call("pod", "api-pod", "default", "cluster-a")
+    generic.assert_any_call("service", "api", "default", "cluster-a")
+    generic.assert_any_call("ingress", "api", "default", "cluster-a")
+    generic.assert_any_call("deployment", "api", "default", "cluster-a")
+    generic.assert_any_call("replicaset", "api-abc123", "default", "cluster-a")
+    generic.assert_any_call("pvc", "api-data", "default", "cluster-a")
+    generic.assert_any_call("pv", "pv-api-data", "default", "cluster-a")

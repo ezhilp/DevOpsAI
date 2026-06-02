@@ -25,7 +25,9 @@ services:
       METADATA_OWNER: ${METADATA_OWNER:-unknown}
 
       # MCP
-      MCP_K8S_READ_URL: ${MCP_K8S_READ_URL:-http://host.docker.internal:8080/mcp}
+      MCP_K8S_READ_URL: ${MCP_K8S_READ_URL_DOCKER:-http://host.docker.internal:8080/mcp}
+      MCP_K8S_ACTION_URL: ${MCP_K8S_ACTION_URL_DOCKER:-http://host.docker.internal:8001/mcp}
+      MCP_K8S_ADMIN_URL: ${MCP_K8S_ADMIN_URL_DOCKER:-http://host.docker.internal:8002/mcp}
     ports:
       - "${AGENT_HOST_PORT:-9000}:8000"
     extra_hosts:

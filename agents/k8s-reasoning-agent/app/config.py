@@ -16,6 +16,8 @@ MODEL_URL = os.getenv("MODEL_URL", "http://localhost:11434")
 KEEP_ALIVE = os.getenv("KEEP_ALIVE", "5m")
 TEMPARATURE = float(os.getenv("TEMPARATURE", "0.1"))
 MCP_K8S_READ_URL = os.getenv("MCP_K8S_READ_URL", "http://localhost:8080/mcp")
+MCP_K8S_ACTION_URL = os.getenv("MCP_K8S_ACTION_URL", "http://localhost:8001/mcp")
+MCP_K8S_ADMIN_URL = os.getenv("MCP_K8S_ADMIN_URL", "http://localhost:8002/mcp")
 
 # PPROVIDERS
 OLLAMA = "ollama"
@@ -50,3 +52,4 @@ CONFIG = {
 
 # Tools IDs
 REASONING_AGENT_V1 = "REASONING_AGENT_V1"
+ACTION_AGENT_V1 = "ACTION_AGENT_V1"
