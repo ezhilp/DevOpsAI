@@ -4,8 +4,14 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - deployment-mcp-k8s-read.yaml
+  - deployment-mcp-k8s-action.yaml
+  - deployment-mcp-k8s-admin.yaml
   - service-mcp-k8s-read.yaml
+  - service-mcp-k8s-action.yaml
+  - service-mcp-k8s-admin.yaml
   - serviceaccount-mcp-k8s-read.yaml
+  - serviceaccount-mcp-k8s-action.yaml
+  - serviceaccount-mcp-k8s-admin.yaml
 
 # Global Labels applied to all resources
 # generatorOptions:
@@ -33,7 +39,37 @@ configMapGenerator:
       labels:
         app.kubernetes.io/name: mcp-k8s-read
         app.kubernetes.io/component: mcp-server
+  - name: mcp-k8s-admin
+    literals:
+      - MCP_SERVER_NAME=k8s-admin
+      - LOG_LEVEL=INFO
+      - ENABLE_METRICS=true
+      - METRICS_PORT=9090
+      - KUBE_CONFIG_FILE_PATH=/home/appuser/.kube/config
+      - MCP_ALLOW_REMOTE=true
+      - MCP_DISABLE_REBINDING_PROTECTION=true
+    options:
+      labels:
+        app.kubernetes.io/name: mcp-k8s-admin
+        app.kubernetes.io/component: mcp-server
+  - name: mcp-k8s-action
+    literals:
+      - MCP_SERVER_NAME=k8s-action
+      - LOG_LEVEL=INFO
+      - ENABLE_METRICS=true
+      - METRICS_PORT=9090
+      - KUBE_CONFIG_FILE_PATH=/home/appuser/.kube/config
+      - MCP_ALLOW_REMOTE=true
+      - MCP_DISABLE_REBINDING_PROTECTION=true
+    options:
+      labels:
+        app.kubernetes.io/name: mcp-k8s-action
+        app.kubernetes.io/component: mcp-server
 
 images:
   - name: mcp-k8s-read
+    newTag: v0.0.1
+  - name: mcp-k8s-action
+    newTag: v0.0.1
+  - name: mcp-k8s-admin
     newTag: v0.0.1

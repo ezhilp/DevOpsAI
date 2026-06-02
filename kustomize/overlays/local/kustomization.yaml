@@ -5,14 +5,33 @@ namespace: devops-ai-platform
 
 resources:
   - ../../base/
-  # - ../../components/gateway/
   - ../../components/ingress/
+
+# MCP Jungle is optional. Uncomment this component to deploy the Jungle gateway
+# and remove it again to fall back to direct MCP services only.
+# components:
+#   - ../../components/mcp-jungle/
+
+patches:
+  - path: patches-mcp-ingress-hosts.yaml
+  # Enable this patch when enabling the optional MCP Jungle component above.
+  # - path: patches-mcp-jungle.yaml
   
 images:
   - name: mcp-k8s-read
+    newTag: v0.0.1
+  - name: mcp-k8s-action
+    newTag: v0.0.1
+  - name: mcp-k8s-admin
     newTag: v0.0.1
 
 secretGenerator:
 - name: mcp-k8s-read-kubeconfig
   files:
-  - config=C:\Users\reach\.kube\config-docker
+  - config=C:\Users\reach\.kube\config
+- name: mcp-k8s-action-kubeconfig
+  files:
+  - config=C:\Users\reach\.kube\config
+- name: mcp-k8s-admin-kubeconfig
+  files:
+  - config=C:\Users\reach\.kube\config
