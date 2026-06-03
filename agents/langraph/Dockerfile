@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 FROM base AS test
 
 ARG CACHE_BUST=1
+ENV PYTHONPATH=/app
 
 COPY app ./app
 COPY tests ./tests
