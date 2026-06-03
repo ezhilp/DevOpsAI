@@ -114,6 +114,10 @@ Invoke-RestMethod `
   -Body '{"invoking_system_type":"alerting","message":"restart pod abc in namespace default and send communication on slack"}'
 ```
 
+The webhook endpoint schedules the action sub-agent and returns `202 Accepted` with an empty body. Action results are logged by the agent service and are not sent back to the webhook caller.
+
+Before scheduling the action sub-agent, the webhook endpoint runs a temporary payload validation gate. The current approved shape requires one source field (`invoking_system_type`, `system_type`, or `source`) and a non-empty string `message` or `prompt`; `thread_id` is optional but must be a string when provided. Payloads outside that shape are logged and acknowledged with an empty `202 Accepted` without calling the agent.
+
 OpenAI-compatible chat completion:
 
 ```powershell
@@ -129,7 +133,7 @@ Invoke-RestMethod `
 
 - `GET /health`: service status and agent topology.
 - `POST /reason`: direct unauthenticated local agent call.
-- `POST /webhook`: external system entry point protected by `WEBHOOK_TOKEN`.
+- `POST /webhook`: external action entry point protected by `WEBHOOK_TOKEN`; schedules the action sub-agent and returns an empty `202 Accepted`.
 - `POST /open-webui/chat`: Open WebUI-friendly chat endpoint protected by `OPEN_WEBUI_API_KEY`.
 - `GET /v1/models`: OpenAI-compatible model listing protected by `OPEN_WEBUI_API_KEY`.
 - `POST /v1/chat/completions`: OpenAI-compatible chat endpoint protected by `OPEN_WEBUI_API_KEY`.

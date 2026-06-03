@@ -3,11 +3,18 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Response, status
 
 from app.app import DEFAULT_THREAD_ID, call_agent
+from app.auth import require_configured_token
 from app.config import OPEN_WEBUI_API_KEY, WEBHOOK_TOKEN
 from app.logger import get_logger
+from app.message_parsing import get_prompt_from_messages
+from app.webhook import (
+    build_webhook_prompt,
+    run_webhook_action,
+    validate_webhook_request,
+)
 
 
 logger = get_logger(__name__)
@@ -17,60 +24,6 @@ app = FastAPI(
     title="Kubernetes Reasoning Agent",
     version="0.1.0",
 )
-
-
-def extract_bearer_token(authorization: str | None) -> str:
-    if not authorization:
-        return ""
-    scheme, _, token = authorization.partition(" ")
-    if scheme.lower() != "bearer":
-        return ""
-    return token.strip()
-
-
-def require_configured_token(
-    *,
-    expected_token: str,
-    authorization: str | None,
-    auth_name: str,
-) -> None:
-    if not expected_token:
-        raise HTTPException(
-            status_code=503,
-            detail=f"{auth_name} is not configured",
-        )
-
-    if extract_bearer_token(authorization) != expected_token:
-        raise HTTPException(
-            status_code=401,
-            detail="invalid bearer token",
-        )
-
-
-def get_prompt_from_messages(messages: list[dict[str, Any]]) -> str:
-    for message in reversed(messages):
-        if message.get("role") == "user":
-            return str(message.get("content", "")).strip()
-    return ""
-
-
-def build_webhook_prompt(request: dict[str, Any]) -> str:
-    invoking_system_type = str(
-        request.get("invoking_system_type")
-        or request.get("system_type")
-        or request.get("source")
-        or "external"
-    ).strip()
-    message = str(request.get("message") or request.get("prompt") or "").strip()
-    details = request.get("details") or request.get("payload") or request.get("json")
-
-    if message and details is not None:
-        return f"Source system: {invoking_system_type}\nMessage: {message}\nDetails: {details}"
-    if message:
-        return f"Source system: {invoking_system_type}\nMessage: {message}"
-    if details is not None:
-        return f"Source system: {invoking_system_type}\nDetails: {details}"
-    return ""
 
 
 @app.get("/health")
@@ -108,39 +61,28 @@ async def reason(request: dict[str, Any]) -> dict[str, Any]:
 @app.post("/webhook")
 async def webhook(
     request: dict[str, Any],
+    background_tasks: BackgroundTasks,
     authorization: str | None = Header(default=None),
-) -> dict[str, Any]:
+) -> Response:
     require_configured_token(
         expected_token=WEBHOOK_TOKEN,
         authorization=authorization,
         auth_name="WEBHOOK_TOKEN",
     )
 
-    prompt = build_webhook_prompt(request)
-    if not prompt:
-        raise HTTPException(
-            status_code=400,
-            detail="message, prompt, details, payload, or json is required",
+    approved, reason = validate_webhook_request(request)
+    if not approved:
+        logger.warning(
+            "Rejected webhook payload before agent call: reason='%s', payload=%s",
+            reason,
+            request,
         )
+        return Response(status_code=status.HTTP_202_ACCEPTED)
 
+    prompt = build_webhook_prompt(request)
     thread_id = str(request.get("thread_id") or DEFAULT_THREAD_ID)
-    try:
-        response = await call_agent(prompt, thread_id=thread_id)
-    except Exception as exc:
-        logger.exception("Webhook request failed")
-        raise HTTPException(
-            status_code=502,
-            detail=f"Webhook request failed while loading tools or invoking the model: {exc}",
-        ) from exc
-
-    return {
-        "status": "accepted",
-        "invoking_system_type": request.get("invoking_system_type")
-        or request.get("system_type")
-        or request.get("source")
-        or "external",
-        **response,
-    }
+    background_tasks.add_task(run_webhook_action, prompt, thread_id)
+    return Response(status_code=status.HTTP_202_ACCEPTED)
 
 
 @app.post("/open-webui/chat")
