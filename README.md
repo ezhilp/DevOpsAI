@@ -55,7 +55,7 @@ Project-specific docs:
 
 The following capabilities are planned but not expected to be complete in the current stage:
 
-* OpenShift Container Platform (OCP) integrations.
+* Policy as code (OCA) integrations.
 * Authentication and authorization.
 * Production-grade secret management.
 * Expanded cloud-provider and on-premise MCP integrations.
