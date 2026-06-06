@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: devops-ai-platform
+
+resources:
+  - ../../base/
+  # - ../../components/ingress/
+
+# MCP Jungle is optional. Remove this component and its patch below to fall back
+# to direct MCP services only.
+components:
+  - ../../components/mcp-jungle/
+
+patches:
+  # - path: patches-mcp-ingress-hosts.yaml
+  - path: patches-mcp-jungle.yaml
+  
+images:
+  - name: mcp-k8s-read
+    newTag: v0.0.1
+  - name: mcp-k8s-action
+    newTag: v0.0.1
+  - name: mcp-k8s-admin
+    newTag: v0.0.1
+
+secretGenerator:
+- name: mcp-k8s-read-kubeconfig
+  files:
+  - config=C:\Users\reach\.kube\config-kube
+- name: mcp-k8s-action-kubeconfig
+  files:
+  - config=C:\Users\reach\.kube\config-kube
+- name: mcp-k8s-admin-kubeconfig
+  files:
+  - config=C:\Users\reach\.kube\config-kube
