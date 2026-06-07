@@ -11,7 +11,7 @@ The MCP auth proxy validates both:
 ```text
 OpenWebUI
   |
-  |  Authorization: Bearer <OPEN_WEBUI_API_KEY>
+  |  Authorization: Bearer <OPENAI_API_KEY>
   |  X-DevOpsAI-User-JWT: <OpenWebUI user JWT>
   v
 LangGraph FastAPI Service

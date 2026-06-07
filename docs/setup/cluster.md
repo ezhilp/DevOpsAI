@@ -93,3 +93,11 @@ By default, k3d installs Traefik ingress. If you choose ingress-nginx later, dis
 ## Accessing the Cluster from Another Machine
 
 Use [remote-machine.md](remote-machine.md) for firewall and host file setup.
+
+## Copying local docker image to k3d
+
+```
+k3d image import <image>:<tag> -c <cluster-name>
+```
+
+Update deployment `imagePullPolicy: IfNotPresent`. If it is Always then it will try to alway pull and will not consider the local image.

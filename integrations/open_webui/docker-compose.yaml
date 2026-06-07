@@ -15,8 +15,7 @@ services:
       ENABLE_OPENAI_API: "True"
 
       OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-http://host.docker.internal:${AGENT_HOST_PORT:-9000}/v1}
-      OPENAI_API_KEY: "${OPEN_WEBUI_API_KEY:?Set OPEN_WEBUI_API_KEY in .env or pass --env-file ../../runtimes/langraph/.env}"
-      OPEN_WEBUI_API_KEY: "${OPEN_WEBUI_API_KEY:?Set OPEN_WEBUI_API_KEY in .env or pass --env-file ../../runtimes/langraph/.env}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env or pass --env-file ../../runtimes/langraph/.env}"
       DEVOPSAI_JWT_SIGNING_KEY: "${DEVOPSAI_JWT_SIGNING_KEY:?Set DEVOPSAI_JWT_SIGNING_KEY in .env or pass --env-file ../../runtimes/langraph/.env}"
 
     volumes:

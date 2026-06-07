@@ -61,16 +61,14 @@ tests/
   - `MCP_K8S_ACTION_URL`
   - `MCP_K8S_ADMIN_URL`
 
-The `.env` file should also define the system prompts, inbound API keys, and per-agent MCP bearer tokens:
+The `.env` file should also define the system prompts, inbound API keys, and tool JWT signing settings:
 
 ```env
 SUPERVISOR_SYSTEM_PROMPT="..."
 REASONING_SYSTEM_PROMPT="..."
 ACTION_SYSTEM_PROMPT="..."
-REASONING_AGENT_MCP_BEARER_TOKEN="..."
-ACTION_AGENT_MCP_BEARER_TOKEN="..."
 WEBHOOK_TOKEN="..."
-OPEN_WEBUI_API_KEY="..."
+OPENAI_API_KEY="..."
 VALIDATE_OPENWEBUI_USER_JWT=true
 DEVOPSAI_JWT_SIGNING_KEY="..."
 DEVOPSAI_TOOL_JWT_SIGNING_KEY="..."
@@ -154,7 +152,7 @@ Invoke-RestMethod `
   -Method Post `
   -Uri http://127.0.0.1:8000/v1/chat/completions `
   -Headers @{
-    Authorization = "Bearer $env:OPEN_WEBUI_API_KEY"
+    Authorization = "Bearer $env:OPENAI_API_KEY"
     "X-DevOpsAI-User-JWT" = $userJwt
   } `
   -ContentType "application/json" `
@@ -166,9 +164,9 @@ Invoke-RestMethod `
 - `GET /health`: service status and agent topology.
 - `POST /reason`: direct unauthenticated local agent call.
 - `POST /webhook`: external action entry point protected by `WEBHOOK_TOKEN`; schedules the action sub-agent and returns an empty `202 Accepted`.
-- `POST /open-webui/chat`: Open WebUI-friendly chat endpoint protected by `OPEN_WEBUI_API_KEY`.
-- `GET /v1/models`: OpenAI-compatible model listing protected by `OPEN_WEBUI_API_KEY`.
-- `POST /v1/chat/completions`: OpenAI-compatible chat endpoint protected by `OPEN_WEBUI_API_KEY`.
+- `POST /open-webui/chat`: Open WebUI-friendly chat endpoint. Local test calls can omit auth; authenticated calls use `OPENAI_API_KEY`.
+- `GET /v1/models`: OpenAI-compatible model listing protected by `OPENAI_API_KEY`.
+- `POST /v1/chat/completions`: OpenAI-compatible chat endpoint protected by `OPENAI_API_KEY`.
 
 ## Run With Docker Compose
 
@@ -181,13 +179,7 @@ docker compose --env-file .env up --build
 
 By default the service is published on `AGENT_HOST_PORT` from `.env`, currently `9000`, and listens inside the container on port `8000`.
 
-For Docker, Compose maps the Docker-specific MCP URLs into the runtime variables:
-
-```text
-MCP_K8S_READ_URL_DOCKER   -> MCP_K8S_READ_URL
-MCP_K8S_ACTION_URL_DOCKER -> MCP_K8S_ACTION_URL
-MCP_K8S_ADMIN_URL_DOCKER  -> MCP_K8S_ADMIN_URL
-```
+Docker Compose uses the same MCP endpoint variables as local execution: `MCP_K8S_READ_URL`, `MCP_K8S_ACTION_URL`, and `MCP_K8S_ADMIN_URL`.
 
 ## Run Open WebUI
 
@@ -198,7 +190,7 @@ cd ai_hosting
 docker compose --env-file ..\agents\langraph\.env up -d open-webui
 ```
 
-The Open WebUI service uses the OpenAI-compatible provider for model discovery. The AI hosting compose maps `OPENAI_API_KEY` from `OPEN_WEBUI_API_KEY` and points Open WebUI at `http://host.docker.internal:${AGENT_HOST_PORT:-9000}/v1`, where `/v1/models` advertises `devopsai-supervisor`.
+The Open WebUI service uses the OpenAI-compatible provider for model discovery. Configure `OPENAI_API_KEY` with the service bearer token and point Open WebUI at `http://host.docker.internal:${AGENT_HOST_PORT:-9000}/v1`, where `/v1/models` advertises `devopsai-supervisor`.
 
 For chat requests that require per-user authorization, import `ai_hosting/open_webui.py` in OpenWebUI under Workspace > Functions and enable the DevOpsAI Pipe. The Pipe signs `X-DevOpsAI-User-JWT` with `DEVOPSAI_JWT_SIGNING_KEY` and forwards chat requests to `/v1/chat/completions`.
 

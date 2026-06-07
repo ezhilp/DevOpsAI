@@ -22,7 +22,7 @@ class Pipe:
                 "OPENAI_API_BASE_URL", "http://host.docker.internal:9000/v1"
             )
         )
-        OPEN_WEBUI_API_KEY: str = Field(default=os.getenv("OPEN_WEBUI_API_KEY", ""))
+        OPENAI_API_KEY: str = Field(default=os.getenv("OPENAI_API_KEY", ""))
         DEVOPSAI_JWT_SIGNING_KEY: str = Field(
             default=os.getenv("DEVOPSAI_JWT_SIGNING_KEY", "")
         )
@@ -36,7 +36,7 @@ class Pipe:
         log.info("DevOpsAI Pipe initialized")
         log.info("OPENAI_API_BASE_URL=%s", self.valves.OPENAI_API_BASE_URL)
         log.info(
-            "OPEN_WEBUI_API_KEY exists=%s", bool(self.valves.OPEN_WEBUI_API_KEY)
+            "OPENAI_API_KEY exists=%s", bool(self.valves.OPENAI_API_KEY)
         )
         log.info(
             "DEVOPSAI_JWT_SIGNING_KEY exists=%s",
@@ -107,8 +107,8 @@ class Pipe:
 
     def _require_valves(self) -> None:
         """Validate required pipe configuration before forwarding a request."""
-        if not self.valves.OPEN_WEBUI_API_KEY:
-            raise ValueError("OPEN_WEBUI_API_KEY is missing in pipe environment")
+        if not self.valves.OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY is missing in pipe environment")
 
         if not self.valves.DEVOPSAI_JWT_SIGNING_KEY:
             raise ValueError("DEVOPSAI_JWT_SIGNING_KEY is missing in pipe environment")
@@ -158,7 +158,7 @@ class Pipe:
     def _build_headers(self, user_jwt: str) -> dict:
         """Build headers required by DevOpsAI chat endpoints."""
         return {
-            "Authorization": f"Bearer {self.valves.OPEN_WEBUI_API_KEY}",
+            "Authorization": f"Bearer {self.valves.OPENAI_API_KEY}",
             "X-DevOpsAI-User-JWT": user_jwt,
             "X-DevOpsAI-Pipe": "true",
             "Content-Type": "application/json",

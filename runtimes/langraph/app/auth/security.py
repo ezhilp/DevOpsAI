@@ -10,7 +10,7 @@ from app.config import (
     DEVOPSAI_JWT_SIGNING_KEY,
     DEVOPSAI_TOOL_JWT_SIGNING_KEY,
     DEVOPSAI_TOOL_JWT_TTL_SECONDS,
-    OPEN_WEBUI_API_KEY,
+    OPENAI_API_KEY,
     VALIDATE_OPENWEBUI_USER_JWT,
     VALIDATE_OPENWEBUI_API_KEY,
 )
@@ -116,9 +116,9 @@ def require_openwebui_request(
 ) -> dict[str, Any]:
     if VALIDATE_OPENWEBUI_API_KEY:
         require_configured_token(
-            expected_token=OPEN_WEBUI_API_KEY,
+            expected_token=OPENAI_API_KEY or "",
             authorization=authorization,
-            auth_name="OPEN_WEBUI_API_KEY",
+            auth_name="OPENAI_API_KEY",
         )
     if VALIDATE_OPENWEBUI_USER_JWT:
         user_claims = decode_openwebui_user_jwt(x_devopsai_user_jwt)

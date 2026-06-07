@@ -1,6 +1,5 @@
 from app.config.api import (
     DEVOPSAI_JWT_SIGNING_KEY,
-    OPEN_WEBUI_API_KEY,
     VALIDATE_OPENWEBUI_USER_JWT,
     VALIDATE_OPENWEBUI_API_KEY,
     WEBHOOK_TOKEN,
@@ -21,14 +20,12 @@ from app.config.llm import (
 )
 from app.config.mcp import (
     ACTION_AGENT_V1,
-    AGENT_MCP_TOKEN_ENV,
     DEVOPSAI_TOOL_JWT_SIGNING_KEY,
     DEVOPSAI_TOOL_JWT_TTL_SECONDS,
     MCP_K8S_ACTION_URL,
     MCP_K8S_ADMIN_URL,
     MCP_K8S_READ_URL,
     REASONING_AGENT_V1,
-    get_agent_mcp_bearer_token,
 )
 from app.config.prompts import (
     ACTION_SYSTEM_PROMPT,

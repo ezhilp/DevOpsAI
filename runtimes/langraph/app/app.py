@@ -42,7 +42,8 @@ async def call_agent(
 
 
 if __name__ == "__main__":
-    smoke_prompt = "get details of pod mcp-jungle-5f86f94c47-28wtl in ns devops-ai-platform in cluster local"
+    # smoke_prompt = "get details of pod mcp-jungle-5f86f94c47-km2ts in ns devops-ai-platform in cluster local"
+    smoke_prompt = "get details of pod mcp-jungle-5f86f94c47-km2ts in ns devops-ai-platform"
     response = asyncio.run(call_agent(smoke_prompt))
     print(f"Route: {response['route']}")
     print(f"Total time: {response['elapsed_seconds']:.2f} seconds")

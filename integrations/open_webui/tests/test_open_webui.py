@@ -11,7 +11,7 @@ class OpenWebUIPipeTests(unittest.TestCase):
     def make_pipe(self) -> open_webui.Pipe:
         pipe = open_webui.Pipe()
         pipe.valves.OPENAI_API_BASE_URL = "http://agent.example/v1/"
-        pipe.valves.OPEN_WEBUI_API_KEY = "service-token"
+        pipe.valves.OPENAI_API_KEY = "service-token"
         pipe.valves.DEVOPSAI_JWT_SIGNING_KEY = "signing-key-with-at-least-32-bytes"
         pipe.valves.DEVOPSAI_MODEL_ID = "devopsai-supervisor"
         return pipe
@@ -84,7 +84,7 @@ class OpenWebUIPipeTests(unittest.TestCase):
 
     def test_require_valves_rejects_missing_required_values(self) -> None:
         pipe = self.make_pipe()
-        pipe.valves.OPEN_WEBUI_API_KEY = ""
+        pipe.valves.OPENAI_API_KEY = ""
 
         with self.assertRaises(ValueError):
             pipe._require_valves()

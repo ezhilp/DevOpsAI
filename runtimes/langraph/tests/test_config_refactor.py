@@ -64,17 +64,6 @@ def test_reasoning_prompt_env_override_keeps_required_tool_use_instruction(monke
     assert "Never answer with an example tool command" in prompts.REASONING_SYSTEM_PROMPT
 
 
-def test_mcp_token_lookup_uses_agent_specific_env_vars(monkeypatch):
-    monkeypatch.setenv("REASONING_AGENT_MCP_BEARER_TOKEN", "read-token")
-    monkeypatch.setenv("ACTION_AGENT_MCP_BEARER_TOKEN", "action-token")
-
-    mcp = importlib.reload(importlib.import_module("app.config.mcp"))
-
-    assert mcp.get_agent_mcp_bearer_token(mcp.REASONING_AGENT_V1) == "read-token"
-    assert mcp.get_agent_mcp_bearer_token(mcp.ACTION_AGENT_V1) == "action-token"
-    assert mcp.get_agent_mcp_bearer_token("UNKNOWN") == ""
-
-
 def test_auth_package_extracts_and_requires_bearer_token():
     assert extract_bearer_token("Bearer expected") == "expected"
     assert extract_bearer_token("Basic expected") == ""
@@ -160,7 +149,7 @@ def test_openwebui_user_jwt_decoder_rejects_missing_or_invalid_token(monkeypatch
 def test_openwebui_request_can_skip_user_jwt_validation(monkeypatch):
     import app.auth.security as security
 
-    monkeypatch.setattr(security, "OPEN_WEBUI_API_KEY", "test-token")
+    monkeypatch.setattr(security, "OPENAI_API_KEY", "test-token")
     monkeypatch.setattr(security, "VALIDATE_OPENWEBUI_USER_JWT", False)
 
     user_context = require_openwebui_request(
@@ -190,7 +179,7 @@ def test_openwebui_request_decodes_unverified_claims_when_validation_disabled(mo
         "untrusted-key-with-at-least-32-bytes",
         algorithm="HS256",
     )
-    monkeypatch.setattr(security, "OPEN_WEBUI_API_KEY", "test-token")
+    monkeypatch.setattr(security, "OPENAI_API_KEY", "test-token")
     monkeypatch.setattr(security, "VALIDATE_OPENWEBUI_USER_JWT", False)
 
     user_context = require_openwebui_request(

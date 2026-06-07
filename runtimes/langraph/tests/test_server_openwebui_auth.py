@@ -6,7 +6,7 @@ from app import server
 
 
 def test_openai_models_requires_service_bearer_token(monkeypatch):
-    monkeypatch.setattr(server, "OPEN_WEBUI_API_KEY", "test-token")
+    monkeypatch.setattr(server, "OPENAI_API_KEY", "test-token")
 
     client = TestClient(server.app)
     response = client.get(
@@ -18,7 +18,7 @@ def test_openai_models_requires_service_bearer_token(monkeypatch):
 
 
 def test_openai_models_does_not_require_user_jwt(monkeypatch):
-    monkeypatch.setattr(server, "OPEN_WEBUI_API_KEY", "test-token")
+    monkeypatch.setattr(server, "OPENAI_API_KEY", "test-token")
 
     client = TestClient(server.app)
     response = client.get(
@@ -58,7 +58,7 @@ def test_open_webui_chat_validates_user_jwt_and_calls_agent(monkeypatch):
             "elapsed_seconds": 0.01,
         }
 
-    monkeypatch.setattr(server, "OPEN_WEBUI_API_KEY", "test-token")
+    monkeypatch.setattr(server, "OPENAI_API_KEY", "test-token")
     monkeypatch.setattr(server, "require_openwebui_request", fake_require_openwebui_request)
     monkeypatch.setattr(server, "call_agent", fake_call_agent)
 
@@ -157,7 +157,7 @@ def test_openai_chat_completions_validates_user_jwt_and_calls_agent(monkeypatch)
             "elapsed_seconds": 0.01,
         }
 
-    monkeypatch.setattr(server, "OPEN_WEBUI_API_KEY", "test-token")
+    monkeypatch.setattr(server, "OPENAI_API_KEY", "test-token")
     monkeypatch.setattr(server, "require_openwebui_request", fake_require_openwebui_request)
     monkeypatch.setattr(server, "call_agent", fake_call_agent)
 

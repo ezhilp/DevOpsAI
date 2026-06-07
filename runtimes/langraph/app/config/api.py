@@ -4,7 +4,6 @@ import os
 
 
 WEBHOOK_TOKEN = os.getenv("WEBHOOK_TOKEN", "")
-OPEN_WEBUI_API_KEY = os.getenv("OPEN_WEBUI_API_KEY", "")
 DEVOPSAI_JWT_SIGNING_KEY = os.getenv("DEVOPSAI_JWT_SIGNING_KEY", "")
 VALIDATE_OPENWEBUI_API_KEY = os.getenv("VALIDATE_OPENWEBUI_API_KEY", "true").lower() in {
     "1",

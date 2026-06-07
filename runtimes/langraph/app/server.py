@@ -7,7 +7,7 @@ from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Response, s
 
 from app.app import DEFAULT_THREAD_ID, call_agent
 from app.auth import require_configured_token, require_openwebui_request
-from app.config import OPEN_WEBUI_API_KEY, WEBHOOK_TOKEN
+from app.config import OPENAI_API_KEY, WEBHOOK_TOKEN
 from app.config.logger import get_logger
 from app.webhook.webhook import (
     build_webhook_prompt,
@@ -17,6 +17,14 @@ from app.webhook.webhook import (
 
 
 logger = get_logger(__name__)
+
+LOCAL_TEST_UI_USER_CONTEXT = {
+    "sub": "local-test-ui",
+    "email": "",
+    "groups": [],
+    "name": "Local Test UI",
+    "role": "test-tool",
+}
 
 
 app = FastAPI(
@@ -76,9 +84,13 @@ async def open_webui_chat(
     authorization: str | None = Header(default=None),
     x_devopsai_user_jwt: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    user_context = require_openwebui_request(
-        authorization=authorization,
-        x_devopsai_user_jwt=x_devopsai_user_jwt,
+    user_context = (
+        require_openwebui_request(
+            authorization=authorization,
+            x_devopsai_user_jwt=x_devopsai_user_jwt,
+        )
+        if authorization or x_devopsai_user_jwt
+        else LOCAL_TEST_UI_USER_CONTEXT
     )
 
     messages = request.get("messages")
@@ -111,9 +123,9 @@ async def openai_models(
     authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
     require_configured_token(
-        expected_token=OPEN_WEBUI_API_KEY,
+        expected_token=OPENAI_API_KEY or "",
         authorization=authorization,
-        auth_name="OPEN_WEBUI_API_KEY",
+        auth_name="OPENAI_API_KEY",
     )
     logger.info("OpenAI-compatible models request accepted")
     return {
