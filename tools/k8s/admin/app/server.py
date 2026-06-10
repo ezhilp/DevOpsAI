@@ -45,7 +45,7 @@ logger = get_logger(__name__)
 
 
 @mcp.tool(
-    name="delete_resource",
+    name="admin_delete_resource",
     description=(
         "Delete a Kubernetes resource by type, name, and optional namespace. "
         "Namespace is required for namespaced resources and must be omitted for "
@@ -58,7 +58,7 @@ logger = get_logger(__name__)
         "openWorldHint": False,
     },  # type: ignore
 )
-def delete_resource(
+def admin_delete_resource(
     resource_type: str,
     name: str,
     namespace: str | None = None,
@@ -90,7 +90,7 @@ def delete_resource(
 
 
 @mcp.tool(
-    name="patch_resource",
+    name="admin_patch_resource",
     description=(
         "Patch a Kubernetes resource by type, name, namespace, and patch JSON. "
         f"{PATCH_JSON_DESCRIPTION} "
@@ -104,7 +104,7 @@ def delete_resource(
         "openWorldHint": False,
     },  # type: ignore
 )
-def patch_resource(
+def admin_patch_resource(
     resource_type: str,
     name: str,
     patch_json: dict[str, Any],
@@ -142,10 +142,10 @@ def patch_resource(
 
 
 @mcp.tool(
-    name="list_supported_resource_types",
+    name="admin_list_supported_resource_types",
     description=(
-        "List resource_type values and aliases accepted by delete_resource and "
-        "patch_resource. Use this when deciding how user phrases map to Kubernetes "
+        "List resource_type values and aliases accepted by admin_delete_resource and "
+        "admin_patch_resource. Use this when deciding how user phrases map to Kubernetes "
         "resource type names, for example service to svc or horizontal pod autoscaler to hpa."
     ),
     annotations={
@@ -155,7 +155,7 @@ def patch_resource(
         "openWorldHint": False,
     },  # type: ignore
 )
-def list_supported_resource_types() -> dict[str, tuple[str, ...]]:
+def admin_list_supported_resource_types() -> dict[str, tuple[str, ...]]:
     return SUPPORTED_RESOURCE_TYPES
 
 

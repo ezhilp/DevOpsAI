@@ -19,7 +19,7 @@ logger = get_logger(__name__)
 
 
 @mcp.tool(
-    name="get_resource_details",
+    name="read_get_resource_details",
     description=(
         "Read a supported Kubernetes resource by resource_type, name, namespace, and "
         "optional cluster_id. Returns compact troubleshooting data for pods, "
@@ -34,7 +34,7 @@ logger = get_logger(__name__)
         "openWorldHint": False,
     },  # type: ignore
 )
-def get_resource_details(
+def read_get_resource_details(
     resource_type: str,
     name: str,
     namespace: str | None = None,
@@ -57,8 +57,8 @@ def get_resource_details(
 
 
 @mcp.tool(
-    name="list_supported_resource_types",
-    description="List Kubernetes resource types and aliases supported by get_resource_details.",
+    name="read_list_supported_resource_types",
+    description="List Kubernetes resource types and aliases supported by read_get_resource_details.",
     annotations={
         "readOnlyHint": True,
         "destructiveHint": False,
@@ -66,7 +66,7 @@ def get_resource_details(
         "openWorldHint": False,
     },  # type: ignore
 )
-def list_supported_resource_types() -> dict[str, tuple[str, ...]]:
+def read_list_supported_resource_types() -> dict[str, tuple[str, ...]]:
     """Return supported non-sensitive resource types and aliases."""
     return fetch_supported_resource_types()
 

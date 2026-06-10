@@ -38,14 +38,14 @@ def test_downstream_tool_resolution_accepts_advertised_tool() -> None:
     async def list_tools() -> object:
         return SimpleNamespace(
             tools=[
-                SimpleNamespace(name="get_resource_details"),
-                SimpleNamespace(name="list_supported_resource_types"),
+                SimpleNamespace(name="read_get_resource_details"),
+                SimpleNamespace(name="read_list_supported_resource_types"),
             ]
         )
 
     session = SimpleNamespace(list_tools=list_tools)
     tool = ToolDefinition(
-        name="list_supported_resource_types",
+        name="read_list_supported_resource_types",
         service_name="k8s-read",
         base_url="http://k8s-read:8000/mcp",
         name_prefix="",
@@ -59,12 +59,12 @@ def test_downstream_tool_resolution_accepts_advertised_tool() -> None:
 def test_downstream_tool_resolution_accepts_configured_prefix() -> None:
     async def list_tools() -> object:
         return SimpleNamespace(
-            tools=[SimpleNamespace(name="k8s-read__list_supported_resource_types")]
+            tools=[SimpleNamespace(name="k8s-read__read_list_supported_resource_types")]
         )
 
     session = SimpleNamespace(list_tools=list_tools)
     tool = ToolDefinition(
-        name="list_supported_resource_types",
+        name="read_list_supported_resource_types",
         service_name="k8s-read",
         base_url="http://mcp-jungle.local:8080/v0/groups/k8s-read/mcp",
         name_prefix="k8s-read__",
@@ -74,17 +74,17 @@ def test_downstream_tool_resolution_accepts_configured_prefix() -> None:
 
     assert (
         asyncio.run(_resolve_downstream_tool_name(session, tool))
-        == "k8s-read__list_supported_resource_types"
+        == "k8s-read__read_list_supported_resource_types"
     )
 
 
 def test_downstream_tool_resolution_reports_available_tools() -> None:
     async def list_tools() -> object:
-        return SimpleNamespace(tools=[SimpleNamespace(name="get_resource_details")])
+        return SimpleNamespace(tools=[SimpleNamespace(name="read_get_resource_details")])
 
     session = SimpleNamespace(list_tools=list_tools)
     tool = ToolDefinition(
-        name="list_supported_resource_types",
+        name="read_list_supported_resource_types",
         service_name="k8s-read",
         base_url="http://k8s-read:8000/mcp",
         name_prefix="",
@@ -96,8 +96,8 @@ def test_downstream_tool_resolution_reports_available_tools() -> None:
         asyncio.run(_resolve_downstream_tool_name(session, tool))
 
     message = str(exc.value)
-    assert "does not expose tool 'list_supported_resource_types'" in message
-    assert "Available tools: get_resource_details" in message
+    assert "does not expose tool 'read_list_supported_resource_types'" in message
+    assert "Available tools: read_get_resource_details" in message
 
 
 def test_authorize_and_invoke_tool_denies_opa_rejection(
@@ -116,7 +116,7 @@ def test_authorize_and_invoke_tool_denies_opa_rejection(
     with pytest.raises(HTTPException) as exc:
         asyncio.run(
             authorize_and_invoke_tool(
-                tool_name="get_resource_details",
+                tool_name="read_get_resource_details",
                 parameters={"resource_type": "pod", "name": "api"},
                 token_context=token_context(),
                 authorization_header="Bearer token",
@@ -151,7 +151,7 @@ def test_authorize_and_invoke_tool_forwards_authorized_call(
 
     result = asyncio.run(
         authorize_and_invoke_tool(
-            tool_name="get_resource_details",
+            tool_name="read_get_resource_details",
             parameters={"resource_type": "pod", "name": "api"},
             token_context=token_context(),
             authorization_header="Bearer token",
@@ -176,7 +176,7 @@ def test_invoke_tool_forwards_without_authorization_header(
 
     result = asyncio.run(
         invoke_tool(
-            tool_name="get_resource_details",
+            tool_name="read_get_resource_details",
             parameters={"resource_type": "pod", "name": "api"},
         )
     )

@@ -9,7 +9,7 @@ def test_server_get_resource_details_delegates_to_dispatcher(monkeypatch):
     monkeypatch.setattr(server, "fetch_resource", fetcher)
     monkeypatch.setattr(server, "logger", log)
 
-    assert server.get_resource_details(
+    assert server.read_get_resource_details(
         resource_type="pod",
         name="api-123",
         namespace="default",
@@ -29,5 +29,5 @@ def test_server_list_supported_resource_types_delegates(monkeypatch):
     fetcher = Mock(return_value={"pod": ("po", "pods")})
     monkeypatch.setattr(server, "fetch_supported_resource_types", fetcher)
 
-    assert server.list_supported_resource_types() == {"pod": ("po", "pods")}
+    assert server.read_list_supported_resource_types() == {"pod": ("po", "pods")}
     fetcher.assert_called_once_with()

@@ -8,9 +8,9 @@ import jwt
 import pytest
 
 from app.server import (
-    get_resource_details,
+    action_scale_deployment,
     mcp,
-    scale_deployment,
+    read_get_resource_details,
 )
 
 
@@ -52,31 +52,31 @@ def test_mcp_tools_are_registered_with_original_parameters() -> None:
     tools = mcp._tool_manager._tools
 
     assert set(tools) == {
-        "get_resource_details",
-        "list_supported_resource_types",
-        "scale_deployment",
-        "rollout_restart",
-        "delete_resource",
-        "patch_resource",
+        "read_get_resource_details",
+        "read_list_supported_resource_types",
+        "action_scale_deployment",
+        "action_rollout_restart",
+        "admin_delete_resource",
+        "admin_patch_resource",
     }
-    assert set(tools["scale_deployment"].parameters["properties"]) == {
+    assert set(tools["action_scale_deployment"].parameters["properties"]) == {
         "namespace",
         "deployment_name",
         "replica_count",
         "cluster_id",
     }
-    assert tools["scale_deployment"].parameters["required"] == [
+    assert tools["action_scale_deployment"].parameters["required"] == [
         "namespace",
         "deployment_name",
         "replica_count",
     ]
-    assert "ctx" not in tools["scale_deployment"].parameters["properties"]
+    assert "ctx" not in tools["action_scale_deployment"].parameters["properties"]
 
 
 def test_tool_wrapper_requires_authorization_header() -> None:
     with pytest.raises(ValueError, match="Missing Authorization"):
         asyncio.run(
-            get_resource_details(
+            read_get_resource_details(
                 resource_type="pod",
                 name="api",
                 ctx=fake_ctx(None),
@@ -100,7 +100,7 @@ def test_tool_wrapper_invokes_gateway_with_original_parameters(
 
     token = make_token("secret")
     result = asyncio.run(
-        scale_deployment(
+        action_scale_deployment(
             namespace="default",
             deployment_name="api",
             replica_count=3,
@@ -109,7 +109,7 @@ def test_tool_wrapper_invokes_gateway_with_original_parameters(
     )
 
     assert result == {"ok": True}
-    assert captured["tool_name"] == "scale_deployment"
+    assert captured["tool_name"] == "action_scale_deployment"
     assert captured["parameters"] == {
         "namespace": "default",
         "deployment_name": "api",
@@ -143,7 +143,7 @@ def test_tool_wrapper_skips_context_processing_when_disabled(
     monkeypatch.setattr("app.server.invoke_tool", fake_invoke_tool)
 
     result = asyncio.run(
-        get_resource_details(
+        read_get_resource_details(
             resource_type="pod",
             name="api",
             ctx=fake_ctx(None),
@@ -151,7 +151,7 @@ def test_tool_wrapper_skips_context_processing_when_disabled(
     )
 
     assert result == {"ok": True}
-    assert captured["tool_name"] == "get_resource_details"
+    assert captured["tool_name"] == "read_get_resource_details"
     assert captured["parameters"] == {
         "resource_type": "pod",
         "name": "api",

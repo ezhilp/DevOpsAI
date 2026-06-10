@@ -19,7 +19,7 @@ logger = get_logger(__name__)
 
 
 @mcp.tool(
-    name="scale_deployment",
+    name="action_scale_deployment",
     description=(
         "Scale a Kubernetes Deployment by setting its replica count. Use this only "
         "when the user explicitly asks to change the number of replicas for a "
@@ -32,7 +32,7 @@ logger = get_logger(__name__)
         "openWorldHint": False,
     },  # type: ignore
 )
-def scale_deployment(
+def action_scale_deployment(
     namespace: str,
     deployment_name: str,
     replica_count: int,
@@ -63,7 +63,7 @@ def scale_deployment(
 
 
 @mcp.tool(
-    name="rollout_restart",
+    name="action_rollout_restart",
     description=(
         "Restart a Kubernetes Deployment by patching the pod template restart "
         "annotation. Use this only when the user explicitly asks to restart or "
@@ -76,7 +76,7 @@ def scale_deployment(
         "openWorldHint": False,
     },  # type: ignore
 )
-def rollout_restart(
+def action_rollout_restart(
     namespace: str,
     deployment_name: str,
     cluster_id: str | None = None,

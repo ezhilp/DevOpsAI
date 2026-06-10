@@ -4,8 +4,8 @@ This MCP server reads compact Kubernetes troubleshooting summaries so DevOpsAI a
 
 The public MCP surface is intentionally small:
 
-- `get_resource_details(resource_type, name, namespace=None, cluster_id=None)`
-- `list_supported_resource_types()`
+- `read_get_resource_details(resource_type, name, namespace=None, cluster_id=None)`
+- `read_list_supported_resource_types()`
 
 Supported resource types are `pod`, `node`, `deployment`, `replicaset`, `service`, `statefulset`, `daemonset`, `job`, `cronjob`, `horizontalpodautoscaler`, `configmap`, `serviceaccount`, `role`, `rolebinding`, `ingress`, `endpoints`, `persistentvolume`, and `persistentvolumeclaim`. Common aliases such as `po`, `no`, `nodes`, `deploy`, `rs`, `svc`, `sts`, `ds`, `jobs`, `cj`, `hpa`, `cm`, `sa`, `rb`, `ing`, `endpoint`, `pv`, and `pvc` are accepted.
 

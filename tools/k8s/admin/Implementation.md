@@ -1,8 +1,8 @@
 # Functionality
-delete_resource
-patch_resource
+admin_delete_resource
+admin_patch_resource
 
-## delete_resource
+## admin_delete_resource
 * Input
     - resource type
         - Possible values
@@ -31,7 +31,7 @@ patch_resource
 * Create methods to delete each resource by name and based on resource type call them internally
 * Create enum for actions and expose it with short names like rs, svc, sts, hpa
 
-## patch_resource
+## admin_patch_resource
 * Input
     - resource type
         - Possible values

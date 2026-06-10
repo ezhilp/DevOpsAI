@@ -80,7 +80,7 @@ async def _authorize_and_invoke(
 
 
 @mcp.tool(
-    name="get_resource_details",
+    name="read_get_resource_details",
     description=(
         "Read a supported Kubernetes resource by resource_type, name, namespace, and "
         "optional cluster_id through the OPA-authorized agent gateway."
@@ -92,7 +92,7 @@ async def _authorize_and_invoke(
         "openWorldHint": False,
     },  # type: ignore
 )
-async def get_resource_details(
+async def read_get_resource_details(
     resource_type: str,
     name: str,
     namespace: str | None = None,
@@ -100,17 +100,17 @@ async def get_resource_details(
     ctx: Context | None = None,
 ) -> dict[str, Any]:
     logger.info(
-        "Entering get_resource_details for resource_type='%s' name='%s' namespace='%s' cluster='%s'",
+        "Entering read_get_resource_details for resource_type='%s' name='%s' namespace='%s' cluster='%s'",
         resource_type,
         name,
         namespace,
         cluster_id,
     )
     if ctx is None:
-        logger.error("Missing MCP request context for get_resource_details")
+        logger.error("Missing MCP request context for read_get_resource_details")
         raise ValueError("Missing MCP request context")
     result = await _authorize_and_invoke(
-        tool_name="get_resource_details",
+        tool_name="read_get_resource_details",
         parameters={
             "resource_type": resource_type,
             "name": name,
@@ -119,12 +119,12 @@ async def get_resource_details(
         },
         ctx=ctx,
     )
-    logger.info("Exiting get_resource_details")
+    logger.info("Exiting read_get_resource_details")
     return result
 
 
 @mcp.tool(
-    name="list_supported_resource_types",
+    name="read_list_supported_resource_types",
     description="List Kubernetes resource types and aliases supported by the authorized gateway.",
     annotations={
         "readOnlyHint": True,
@@ -133,24 +133,24 @@ async def get_resource_details(
         "openWorldHint": False,
     },  # type: ignore
 )
-async def list_supported_resource_types(
+async def read_list_supported_resource_types(
     ctx: Context | None = None,
 ) -> dict[str, Any]:
-    logger.info("Entering list_supported_resource_types")
+    logger.info("Entering read_list_supported_resource_types")
     if ctx is None:
-        logger.error("Missing MCP request context for list_supported_resource_types")
+        logger.error("Missing MCP request context for read_list_supported_resource_types")
         raise ValueError("Missing MCP request context")
     result = await _authorize_and_invoke(
-        tool_name="list_supported_resource_types",
+        tool_name="read_list_supported_resource_types",
         parameters={},
         ctx=ctx,
     )
-    logger.info("Exiting list_supported_resource_types")
+    logger.info("Exiting read_list_supported_resource_types")
     return result
 
 
 @mcp.tool(
-    name="scale_deployment",
+    name="action_scale_deployment",
     description=(
         "Scale a Kubernetes Deployment by setting its replica count through the "
         "OPA-authorized agent gateway."
@@ -162,7 +162,7 @@ async def list_supported_resource_types(
         "openWorldHint": False,
     },  # type: ignore
 )
-async def scale_deployment(
+async def action_scale_deployment(
     namespace: str,
     deployment_name: str,
     replica_count: int,
@@ -170,17 +170,17 @@ async def scale_deployment(
     ctx: Context | None = None,
 ) -> dict[str, Any]:
     logger.info(
-        "Entering scale_deployment for deployment='%s' namespace='%s' replicas='%s' cluster='%s'",
+        "Entering action_scale_deployment for deployment='%s' namespace='%s' replicas='%s' cluster='%s'",
         deployment_name,
         namespace,
         replica_count,
         cluster_id,
     )
     if ctx is None:
-        logger.error("Missing MCP request context for scale_deployment")
+        logger.error("Missing MCP request context for action_scale_deployment")
         raise ValueError("Missing MCP request context")
     result = await _authorize_and_invoke(
-        tool_name="scale_deployment",
+        tool_name="action_scale_deployment",
         parameters={
             "namespace": namespace,
             "deployment_name": deployment_name,
@@ -189,12 +189,12 @@ async def scale_deployment(
         },
         ctx=ctx,
     )
-    logger.info("Exiting scale_deployment")
+    logger.info("Exiting action_scale_deployment")
     return result
 
 
 @mcp.tool(
-    name="rollout_restart",
+    name="action_rollout_restart",
     description=(
         "Restart a Kubernetes Deployment by patching the pod template restart "
         "annotation through the OPA-authorized agent gateway."
@@ -206,23 +206,23 @@ async def scale_deployment(
         "openWorldHint": False,
     },  # type: ignore
 )
-async def rollout_restart(
+async def action_rollout_restart(
     namespace: str,
     deployment_name: str,
     cluster_id: str | None = None,
     ctx: Context | None = None,
 ) -> dict[str, Any]:
     logger.info(
-        "Entering rollout_restart for deployment='%s' namespace='%s' cluster='%s'",
+        "Entering action_rollout_restart for deployment='%s' namespace='%s' cluster='%s'",
         deployment_name,
         namespace,
         cluster_id,
     )
     if ctx is None:
-        logger.error("Missing MCP request context for rollout_restart")
+        logger.error("Missing MCP request context for action_rollout_restart")
         raise ValueError("Missing MCP request context")
     result = await _authorize_and_invoke(
-        tool_name="rollout_restart",
+        tool_name="action_rollout_restart",
         parameters={
             "namespace": namespace,
             "deployment_name": deployment_name,
@@ -230,12 +230,12 @@ async def rollout_restart(
         },
         ctx=ctx,
     )
-    logger.info("Exiting rollout_restart")
+    logger.info("Exiting action_rollout_restart")
     return result
 
 
 @mcp.tool(
-    name="delete_resource",
+    name="admin_delete_resource",
     description=(
         "Delete a Kubernetes resource by type, name, and optional namespace through "
         "the OPA-authorized agent gateway."
@@ -247,7 +247,7 @@ async def rollout_restart(
         "openWorldHint": False,
     },  # type: ignore
 )
-async def delete_resource(
+async def admin_delete_resource(
     resource_type: str,
     name: str,
     namespace: str | None = None,
@@ -255,17 +255,17 @@ async def delete_resource(
     ctx: Context | None = None,
 ) -> dict[str, Any]:
     logger.info(
-        "Entering delete_resource for resource_type='%s' name='%s' namespace='%s' cluster='%s'",
+        "Entering admin_delete_resource for resource_type='%s' name='%s' namespace='%s' cluster='%s'",
         resource_type,
         name,
         namespace,
         cluster_id,
     )
     if ctx is None:
-        logger.error("Missing MCP request context for delete_resource")
+        logger.error("Missing MCP request context for admin_delete_resource")
         raise ValueError("Missing MCP request context")
     result = await _authorize_and_invoke(
-        tool_name="delete_resource",
+        tool_name="admin_delete_resource",
         parameters={
             "resource_type": resource_type,
             "name": name,
@@ -274,12 +274,12 @@ async def delete_resource(
         },
         ctx=ctx,
     )
-    logger.info("Exiting delete_resource")
+    logger.info("Exiting admin_delete_resource")
     return result
 
 
 @mcp.tool(
-    name="patch_resource",
+    name="admin_patch_resource",
     description=(
         "Patch a Kubernetes resource by type, name, namespace, and patch JSON through "
         "the OPA-authorized agent gateway."
@@ -291,7 +291,7 @@ async def delete_resource(
         "openWorldHint": False,
     },  # type: ignore
 )
-async def patch_resource(
+async def admin_patch_resource(
     resource_type: str,
     name: str,
     patch_json: dict[str, Any],
@@ -300,17 +300,17 @@ async def patch_resource(
     ctx: Context | None = None,
 ) -> dict[str, Any]:
     logger.info(
-        "Entering patch_resource for resource_type='%s' name='%s' namespace='%s' cluster='%s'",
+        "Entering admin_patch_resource for resource_type='%s' name='%s' namespace='%s' cluster='%s'",
         resource_type,
         name,
         namespace,
         cluster_id,
     )
     if ctx is None:
-        logger.error("Missing MCP request context for patch_resource")
+        logger.error("Missing MCP request context for admin_patch_resource")
         raise ValueError("Missing MCP request context")
     result = await _authorize_and_invoke(
-        tool_name="patch_resource",
+        tool_name="admin_patch_resource",
         parameters={
             "resource_type": resource_type,
             "name": name,
@@ -320,7 +320,7 @@ async def patch_resource(
         },
         ctx=ctx,
     )
-    logger.info("Exiting patch_resource")
+    logger.info("Exiting admin_patch_resource")
     return result
 
 

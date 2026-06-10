@@ -8,7 +8,9 @@ services:
     environment:
       KUBE_CONFIG_FILE_PATH: /home/appuser/.kube/config
     ports:
-      - "${HOST_PORT:-8002}:8000"
+      - "${HOST_PORT:-8003}:8000"
+    extra_hosts:
+      - "k3d.local:${K3D_HOST_IP}"
     volumes:
-      - "C:/Users/reach/.kube/config-docker:/home/appuser/.kube/config:ro"
+      - "C:/Users/reach/.kube/config:/home/appuser/.kube/config:ro"
     restart: always

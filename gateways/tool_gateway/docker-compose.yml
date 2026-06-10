@@ -7,9 +7,9 @@ services:
       DEVOPSAI_TOOL_JWT_SIGNING_KEY: ${DEVOPSAI_TOOL_JWT_SIGNING_KEY:?Set DEVOPSAI_JWT_SIGNING_KEY in .env or pass --env-file ../../runtimes/langraph/.env}
       PROCESS_TOOL_CONTEXT: ${PROCESS_TOOL_CONTEXT:-true}
       OPA_URL: http://opa:8181/v1/data/devopsai/agent_gateway/allow
-      MCP_K8S_READ_URL: ${MCP_K8S_READ_URL:-http://k8s-read:8000/mcp}
-      MCP_K8S_ACTION_URL: ${MCP_K8S_ACTION_URL:-http://k8s-action:8000/mcp}
-      MCP_K8S_ADMIN_URL: ${MCP_K8S_ADMIN_URL:-http://k8s-admin:8000/mcp}
+      MCP_K8S_READ_URL: ${MCP_K8S_READ_URL:-http://k8s-read:8001/mcp}
+      MCP_K8S_ACTION_URL: ${MCP_K8S_ACTION_URL:-http://k8s-action:8002/mcp}
+      MCP_K8S_ADMIN_URL: ${MCP_K8S_ADMIN_URL:-http://k8s-admin:8003/mcp}
       MCP_K8S_READ_TOOL_NAME_PREFIX: ${MCP_K8S_READ_TOOL_NAME_PREFIX:-}
       MCP_K8S_ACTION_TOOL_NAME_PREFIX: ${MCP_K8S_ACTION_TOOL_NAME_PREFIX:-}
       MCP_K8S_ADMIN_TOOL_NAME_PREFIX: ${MCP_K8S_ADMIN_TOOL_NAME_PREFIX:-}

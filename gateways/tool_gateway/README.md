@@ -20,12 +20,12 @@ http://localhost:8080/mcp
 
 ## Tools
 
-- `get_resource_details(resource_type, name, namespace=None, cluster_id=None)`
-- `list_supported_resource_types()`
-- `scale_deployment(namespace, deployment_name, replica_count, cluster_id=None)`
-- `rollout_restart(namespace, deployment_name, cluster_id=None)`
-- `delete_resource(resource_type, name, namespace=None, cluster_id=None)`
-- `patch_resource(resource_type, name, patch_json, namespace=None, cluster_id=None)`
+- `read_get_resource_details(resource_type, name, namespace=None, cluster_id=None)`
+- `read_list_supported_resource_types()`
+- `action_scale_deployment(namespace, deployment_name, replica_count, cluster_id=None)`
+- `action_rollout_restart(namespace, deployment_name, cluster_id=None)`
+- `admin_delete_resource(resource_type, name, namespace=None, cluster_id=None)`
+- `admin_patch_resource(resource_type, name, patch_json, namespace=None, cluster_id=None)`
 
 ## Configuration
 
@@ -46,7 +46,7 @@ LOG_LEVEL=INFO
 
 Set `PROCESS_TOOL_CONTEXT=false` for local bypass mode. In bypass mode the gateway does not require the `Authorization` header, does not decode the JWT, and does not call OPA. If a caller still sends `Authorization`, the gateway forwards it to the downstream MCP server.
 
-Leave the `MCP_K8S_*_TOOL_NAME_PREFIX` variables empty when the gateway calls the Kubernetes MCP tools directly. When testing through MCP Jungle groups, set them to the group prefixes MCP Jungle exposes:
+Leave the `MCP_K8S_*_TOOL_NAME_PREFIX` variables empty when the gateway calls the Kubernetes MCP tools directly. The gateway exposes and calls the same prefixed tool names as the downstream servers. When testing through MCP Jungle groups, set these variables to the group prefixes MCP Jungle exposes:
 
 ```env
 MCP_K8S_READ_TOOL_NAME_PREFIX=k8s-read__

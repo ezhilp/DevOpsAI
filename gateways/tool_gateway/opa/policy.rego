@@ -6,18 +6,18 @@ default allow := {
 }
 
 read_tools := {
-  "get_resource_details",
-  "list_supported_resource_types",
+  "read_get_resource_details",
+  "read_list_supported_resource_types",
 }
 
 action_tools := {
-  "scale_deployment",
-  "rollout_restart",
+  "action_scale_deployment",
+  "action_rollout_restart",
 }
 
 admin_tools := {
-  "delete_resource",
-  "patch_resource",
+  "admin_delete_resource",
+  "admin_patch_resource",
 }
 
 allow := {"allow": true, "reason": "read tool allowed"} if {
