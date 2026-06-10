@@ -1,8 +1,8 @@
 # Functionality
-scale_deployment
-rollout_restart
+action_scale_deployment
+action_rollout_restart
 
-## rollout_restart
+## action_rollout_restart
 * Input
     - deployment name
     - name space
@@ -10,7 +10,7 @@ rollout_restart
 * Action
     - Restart the deployment
 
-## scale_deployment
+## action_scale_deployment
 * Input
     - deployment name
     - name space

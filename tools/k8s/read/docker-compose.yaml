@@ -7,8 +7,10 @@ services:
     container_name: mcp-k8s-read-server
     environment:
       KUBE_CONFIG_FILE_PATH: /home/appuser/.kube/config
+    extra_hosts:
+      - "k3d.local:${K3D_HOST_IP}"
     ports:
-      - "${HOST_PORT:-8000}:8000"
+      - "${HOST_PORT:-8001}:8000"
     volumes:
-      - "C:/Users/reach/.kube/config-docker:/home/appuser/.kube/config:ro"
+      - "C:/Users/reach/.kube/config:/home/appuser/.kube/config:ro"
     restart: always

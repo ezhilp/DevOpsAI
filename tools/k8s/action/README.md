@@ -4,8 +4,8 @@ This MCP server performs Kubernetes deployment actions for DevOpsAI agents.
 
 ## Tools
 
-- `scale_deployment`: set the replica count for a deployment.
-- `rollout_restart`: restart a deployment by patching its pod template restart annotation.
+- `action_scale_deployment`: set the replica count for a deployment.
+- `action_rollout_restart`: restart a deployment by patching its pod template restart annotation.
 
 ## Local Setup
 

@@ -4,9 +4,9 @@ This MCP server performs generic Kubernetes admin operations for DevOpsAI agents
 
 ## Tools
 
-- `delete_resource`: delete a supported Kubernetes resource by type and name.
-- `patch_resource`: patch a supported Kubernetes resource with a JSON patch body.
-- `list_supported_resource_types`: list accepted resource type names and aliases.
+- `admin_delete_resource`: delete a supported Kubernetes resource by type and name.
+- `admin_patch_resource`: patch a supported Kubernetes resource with a JSON patch body.
+- `admin_list_supported_resource_types`: list accepted resource type names and aliases.
 
 Accepted aliases include `svc` for service, `rs` for replicaset, `sts` for statefulset, `ds` for daemonset, `pv`, `pvc`, `sa`, `rb`, and `hpa` for horizontal pod autoscaler.
 

@@ -9,7 +9,7 @@ All tools must remain read-only:
 - Do not return full Kubernetes object dumps.
 - Do not support sensitive resources such as Secrets.
 
-## get_resource_details
+## read_get_resource_details
 
 * Input
     - `resource_type`
@@ -43,7 +43,7 @@ All tools must remain read-only:
     - Dispatch to the per-resource reader in `app/resources.py`.
     - Return a compact summary and diagnostics aimed at common deployment failures.
 
-## list_supported_resource_types
+## read_list_supported_resource_types
 
 * Action
     - Return the supported non-sensitive resource types and aliases.

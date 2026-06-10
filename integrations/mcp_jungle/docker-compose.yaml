@@ -41,7 +41,7 @@ services:
 # This service is for development and testing purposes, allowing us to read Kubernetes resources from within the cluster.
   mcp-k8s-read:
     build:
-      context: ../../mcp/k8s-read
+      context: ../../tools/k8s/read
       dockerfile: Dockerfile
     image: mcp-k8s-read:${MCPK8SREAD_IMAGE_TAG:-v0.0.1}
     container_name: mcp-k8s-read-server
@@ -60,7 +60,7 @@ services:
 # This service performs Kubernetes deployment actions such as scaling and rollout restart.
   mcp-k8s-action:
     build:
-      context: ../../mcp/k8s-action
+      context: ../../tools/k8s/action
       dockerfile: Dockerfile
     image: mcp-k8s-action:${MCPK8SACTION_IMAGE_TAG:-v0.0.1}
     container_name: mcp-k8s-action-server
@@ -79,7 +79,7 @@ services:
 # This service performs generic Kubernetes admin operations such as delete and patch.
   mcp-k8s-admin:
     build:
-      context: ../../mcp/k8s-admin
+      context: ../../tools/k8s/admin
       dockerfile: Dockerfile
     image: mcp-k8s-admin:${MCPK8SADMIN_IMAGE_TAG:-v0.0.1}
     container_name: mcp-k8s-admin-server
