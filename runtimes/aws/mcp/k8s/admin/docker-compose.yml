@@ -1,0 +1,10 @@
+services:
+  mcp-k8s-admin:
+    build:
+      context: .
+    image: devopsai/aws-mcp-k8s-admin:latest
+    environment:
+      DEFAULT_NAMESPACE: ${DEFAULT_NAMESPACE:-default}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8103:8000"
