@@ -28,7 +28,11 @@ Validate compose files before starting services:
 ```powershell
 cd integrations\mcp_jungle
 docker compose config
+```
 
-cd ..\open_webui
+From the repo root:
+
+```powershell
+cd integrations\open_webui
 docker compose --env-file ..\..\runtimes\langraph\.env config
 ```

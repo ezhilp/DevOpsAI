@@ -104,14 +104,14 @@ def test_read_node_summarizes_capacity_conditions_taints_and_runtime(monkeypatch
         metadata=metadata(name="worker-1", namespace=None, labels={"node-role.kubernetes.io/worker": "true"}),
         spec=ns(
             unschedulable=True,
-            pod_cidr="10.244.0.0/24",
+            pod_cidr="192.0.2.0/24",
             provider_id="local://worker-1",
             taints=[ns(key="dedicated", value="platform", effect="NoSchedule")],
         ),
         status=ns(
             capacity={"cpu": "8", "memory": "32Gi", "pods": "110"},
             allocatable={"cpu": "7500m", "memory": "30Gi", "pods": "100"},
-            addresses=[ns(type="InternalIP", address="10.0.0.10"), ns(type="Hostname", address="worker-1")],
+            addresses=[ns(type="InternalIP", address="192.0.2.10"), ns(type="Hostname", address="worker-1")],
             node_info=ns(
                 os_image="Ubuntu",
                 kernel_version="6.1",
@@ -133,7 +133,7 @@ def test_read_node_summarizes_capacity_conditions_taints_and_runtime(monkeypatch
     assert result["namespace"] is None
     assert result["summary"]["capacity"]["cpu"] == "8"
     assert result["summary"]["allocatable"]["memory"] == "30Gi"
-    assert result["summary"]["addresses"]["InternalIP"] == "10.0.0.10"
+    assert result["summary"]["addresses"]["InternalIP"] == "192.0.2.10"
     assert result["summary"]["node_info"]["kubelet_version"] == "v1.29.0"
     assert result["taints"] == [{"key": "dedicated", "value": "platform", "effect": "NoSchedule"}]
     assert "Node is marked unschedulable; new pods will not be scheduled here." in result["diagnostics"]
@@ -164,7 +164,7 @@ def test_read_pod_returns_restart_connection_and_probe_diagnostics(monkeypatch):
         spec=ns(node_name="worker-1", restart_policy="Always", containers=[container]),
         status=ns(
             phase="Running",
-            pod_ip="10.244.0.5",
+            pod_ip="192.0.2.5",
             container_statuses=[
                 ns(
                     name="api",
@@ -230,11 +230,11 @@ def test_read_service_summarizes_endpoint_and_port_mismatch(monkeypatch):
     fake_client = Mock()
     fake_client.read_namespaced_service.return_value = ns(
         metadata=metadata(name="api", labels={"app": "api"}),
-        spec=ns(type="ClusterIP", cluster_ip="10.96.0.10", selector={"app": "api"}, ports=[ns(name="http", protocol="TCP", port=80, target_port=9090)]),
+        spec=ns(type="ClusterIP", cluster_ip="198.51.100.10", selector={"app": "api"}, ports=[ns(name="http", protocol="TCP", port=80, target_port=9090)]),
     )
     fake_client.read_namespaced_endpoints.return_value = ns(
         metadata=metadata(name="api"),
-        subsets=[ns(addresses=[], not_ready_addresses=[ns(ip="10.244.0.9")], ports=[ns(name="http", port=80, protocol="TCP")])],
+        subsets=[ns(addresses=[], not_ready_addresses=[ns(ip="192.0.2.9")], ports=[ns(name="http", port=80, protocol="TCP")])],
     )
     fake_client.list_namespaced_pod.return_value = ns(
         items=[ns(metadata=metadata(name="api-pod", labels={"app": "api"}), spec=ns(containers=[ns(ports=[ns(name="http", container_port=8080)])]), status=ns(phase="Running"))]
@@ -244,7 +244,7 @@ def test_read_service_summarizes_endpoint_and_port_mismatch(monkeypatch):
     result = service.read_service("api", "default", "cluster-a")
 
     assert result["ports"][0]["target_port"] == "9090"
-    assert result["endpoints"]["not_ready_addresses"] == ["10.244.0.9"]
+    assert result["endpoints"]["not_ready_addresses"] == ["192.0.2.9"]
     assert "Service api has no ready endpoint addresses." in result["diagnostics"]
     assert "Service targetPort 9090 does not match matched pod container ports ['8080', 'http']." in result["diagnostics"]
 
@@ -347,14 +347,14 @@ def test_read_endpoints_summarizes_ready_and_not_ready_addresses(monkeypatch):
     fake_client = Mock()
     fake_client.read_namespaced_endpoints.return_value = ns(
         metadata=metadata(name="api"),
-        subsets=[ns(addresses=[ns(ip="10.244.0.8")], not_ready_addresses=[ns(ip="10.244.0.9")], ports=[ns(name="http", port=8080, protocol="TCP")])],
+        subsets=[ns(addresses=[ns(ip="192.0.2.8")], not_ready_addresses=[ns(ip="192.0.2.9")], ports=[ns(name="http", port=8080, protocol="TCP")])],
     )
     monkeypatch.setattr(endpoints, "get_k8s_client", Mock(return_value=fake_client))
 
     result = endpoints.read_endpoints("api", "default")
 
-    assert result["subsets"][0]["ready_addresses"] == ["10.244.0.8"]
-    assert result["subsets"][0]["not_ready_addresses"] == ["10.244.0.9"]
+    assert result["subsets"][0]["ready_addresses"] == ["192.0.2.8"]
+    assert result["subsets"][0]["not_ready_addresses"] == ["192.0.2.9"]
     assert "Endpoints has 1 not-ready address(es)." in result["diagnostics"]
 
 

@@ -1,0 +1,25 @@
+services:
+  agent:
+    build:
+      context: .
+    image: devopsai/aws-agent-k8s-action:latest
+    env_file:
+      - path: ../../../.env
+        required: false
+      - path: .env
+        required: false
+    environment:
+      AGENTCORE_AGENT_ID: ${AGENTCORE_AGENT_ID:-}
+      AGENTCORE_AGENT_ALIAS_ID: ${AGENTCORE_AGENT_ALIAS_ID:-}
+      AGENT_NAME: ${AGENT_NAME:-k8s-action-agent}
+      AGENT_URL: ${AGENT_URL:-http://localhost:9000/invocations}
+      PORT: ${PORT:-8080}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DEFAULT_NAMESPACE: ${DEFAULT_NAMESPACE:-default}
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      LLM_PROVIDER: ${LLM_PROVIDER:-bedrock}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-amazon.nova-lite-v1:0}
+      MCP_SERVER_NAME: ${MCP_SERVER_NAME:-k8s_action}
+    ports:
+      - "${PORT:-8080}:8080"

@@ -1,3 +1,0 @@
-from app.server import app, mcp
-
-__all__ = ["app", "mcp"]

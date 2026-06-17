@@ -1,4 +1,4 @@
-# DevOpsAI Agent Gateway
+# DevOpsAI Tool Gateway
 
 FastAPI-hosted MCP authorization gateway for DevOpsAI agents invoking Kubernetes MCP tool methods.
 
@@ -29,10 +29,10 @@ http://localhost:8080/mcp
 
 ## Configuration
 
-Create `.env` in this directory or pass environment variables:
+Copy `.env.example` to `.env` in this directory or pass environment variables:
 
 ```env
-DEVOPSAI_TOOL_JWT_SIGNING_KEY=change-me
+DEVOPSAI_TOOL_JWT_SIGNING_KEY=
 PROCESS_TOOL_CONTEXT=true
 OPA_URL=http://localhost:8181/v1/data/devopsai/agent_gateway/allow
 MCP_K8S_READ_URL=http://localhost:8000/mcp
@@ -57,7 +57,7 @@ MCP_K8S_ADMIN_TOOL_NAME_PREFIX=k8s-admin__
 ## Run Locally
 
 ```powershell
-cd gateways/agent_gateway
+cd gateways/tool_gateway
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -67,7 +67,7 @@ uvicorn app.server:app --reload --host 0.0.0.0 --port 8080
 ## Run With Docker Compose
 
 ```powershell
-cd gateways/agent_gateway
+cd gateways/tool_gateway
 docker compose up --build
 ```
 
@@ -76,7 +76,7 @@ OPA is included in `docker-compose.yml` and loads `opa/policy.rego`.
 ## Test
 
 ```powershell
-cd gateways/agent_gateway
+cd gateways/tool_gateway
 pytest tests -vv
 ```
 

@@ -9,7 +9,7 @@
                 "ecr:GetDownloadUrlForLayer"
             ],
             "Resource": [
-                "arn:aws:ecr:us-east-1:325137989584:repository/agentcore/*"
+                "arn:aws:ecr:${AWS_REGION}:${AWS_ACCOUNT_ID}:repository/agentcore/*"
             ]
         },
         {
@@ -19,7 +19,7 @@
                 "logs:CreateLogGroup"
             ],
             "Resource": [
-                "arn:aws:logs:us-east-1:325137989584:log-group:/aws/bedrock-agentcore/runtimes/*"
+                "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/bedrock-agentcore/runtimes/*"
             ]
         },
         {
@@ -28,7 +28,7 @@
                 "logs:DescribeLogGroups"
             ],
             "Resource": [
-                "arn:aws:logs:us-east-1:325137989584:log-group:*"
+                "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:*"
             ]
         },
         {
@@ -38,7 +38,7 @@
                 "logs:PutLogEvents"
             ],
             "Resource": [
-                "arn:aws:logs:us-east-1:325137989584:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*"
+                "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*"
             ]
         },
         {
@@ -80,8 +80,8 @@
                 "bedrock-agentcore:GetWorkloadAccessTokenForUserId"
             ],
             "Resource": [
-                "arn:aws:bedrock-agentcore:us-east-1:325137989584:workload-identity-directory/default",
-                "arn:aws:bedrock-agentcore:us-east-1:325137989584:workload-identity-directory/default/workload-identity/general_devops_agent-*"
+                "arn:aws:bedrock-agentcore:${AWS_REGION}:${AWS_ACCOUNT_ID}:workload-identity-directory/default",
+                "arn:aws:bedrock-agentcore:${AWS_REGION}:${AWS_ACCOUNT_ID}:workload-identity-directory/default/workload-identity/general_devops_agent-*"
             ]
         },
         {
@@ -93,7 +93,7 @@
             ],
             "Resource": [
                 "arn:aws:bedrock:*::foundation-model/*",
-                "arn:aws:bedrock:us-east-1:325137989584:*"
+                "arn:aws:bedrock:${AWS_REGION}:${AWS_ACCOUNT_ID}:*"
             ]
         },
         {
@@ -106,7 +106,7 @@
                 "bedrock-agentcore:GetRegistryRecord"
             ],
             "Resource": [
-                "arn:aws:bedrock-agentcore:us-east-1:325137989584:registry/*"
+                "arn:aws:bedrock-agentcore:${AWS_REGION}:${AWS_ACCOUNT_ID}:registry/*"
             ]
         },
         {
@@ -117,7 +117,7 @@
                 "bedrock-agentcore:GetAgentCard"
             ],
             "Resource": [
-                "arn:aws:bedrock-agentcore:us-east-1:325137989584:runtime/*"
+                "arn:aws:bedrock-agentcore:${AWS_REGION}:${AWS_ACCOUNT_ID}:runtime/*"
             ]
         }
     ]

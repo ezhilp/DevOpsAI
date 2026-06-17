@@ -1,97 +1,72 @@
-# DevOpsAI AWS Runtime
+# DevOpsAI AWS Runtimes
 
-This folder contains the first AWS AgentCore implementation for DevOpsAI:
+This folder contains AgentCore-compatible AWS runtime containers for DevOpsAI:
 
-- `agents/k8s/read`: one read-only Kubernetes troubleshooting agent
-- `mcp/k8s/read`: one read-only Kubernetes MCP server
+- `k8s/read`: Kubernetes read agent
+- `k8s/action`: Kubernetes action agent
+- `k8s/admin`: Kubernetes admin agent
+- `supervisor`: supervisor agent that discovers and invokes child AgentCore runtimes
+- `scripts/build-and-push.ps1`: shared ECR build and push helper
 
-This version deliberately does not include supervisor routing, action agents, admin agents, or A2A discovery. It is a directly deployable single read agent that registers the MCP endpoint for the AgentCore harness.
+MCP servers are not built from this folder. Pass each leaf agent an external MCP streamable HTTP endpoint with `MCP_SERVER_URL`.
 
-## Architecture
+## Local Environment
 
-```text
-User / AgentCore
-  -> agents/k8s/read
-  -> registered MCP Gateway or local MCP URL
-  -> mcp/k8s/read
-  -> Kubernetes cluster
+Create a local env file from the template:
+
+```powershell
+Copy-Item runtimes/aws/.env.example runtimes/aws/.env
 ```
 
-The agent runtime has only the `kubernetes.read` capability. Python does not call the LLM or invoke tools directly; the harness/model layer owns reasoning and MCP tool calls. The MCP server exposes only read tools with the `k8s_read_` namespace and does not expose Secrets.
+Fill in values locally. Do not commit `runtimes/aws/.env`.
 
-## Local Testing
+Required for ECR packaging:
 
-Run both the agent and MCP read server:
+- `AWS_ACCOUNT_ID`
+- `AWS_REGION`
 
-```bash
-cd runtimes/aws/agents/k8s/read
+Common runtime values:
+
+- `MCP_SERVER_URL`
+- `AGENT_REGISTRY_IDS`
+- `BEDROCK_MODEL_ID`
+- `LOG_LEVEL`
+- `DEFAULT_NAMESPACE`
+
+## Build And Push
+
+The old per-agent `buildAndPush.ps1` scripts were removed. Use the shared script from the repo root:
+
+```powershell
+.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-read
+.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-action
+.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-admin
+.\runtimes\aws\scripts\build-and-push.ps1 -Agent supervisor
+```
+
+The script reads `runtimes/aws/.env`, logs in to ECR, builds with Docker Buildx, uses a registry cache, and pushes the image.
+
+Optional overrides:
+
+```powershell
+.\runtimes\aws\scripts\build-and-push.ps1 `
+  -Agent k8s-action `
+  -Tag v2 `
+  -Repository agentcore/custom-k8s-action-agent `
+  -Platform linux/amd64
+```
+
+## Local Compose
+
+Each agent keeps a local compose file. The compose files load `runtimes/aws/.env` and an optional agent-local `.env`.
+
+```powershell
+cd runtimes/aws/k8s/action
 docker compose up --build
 ```
 
-Example prompt:
+For leaf agents, set `MCP_SERVER_URL` in `runtimes/aws/.env` or in the agent-local `.env`.
 
-```bash
-curl -X POST http://localhost:8100/invocations \
-  -H "Content-Type: application/json" \
-  -d '{
-    "prompt": "Get details of pod <pod-name> in namespace <namespace> in cluster <cluster-id>",
-    "context": {
-      "namespace": "<namespace>",
-      "cluster_id": "<cluster-id>"
-    }
-  }'
-```
+## Security
 
-Inspect the registered MCP endpoint:
-
-```bash
-curl http://localhost:8100/tools
-```
-
-## Environment Variables
-
-Agent:
-
-- `AWS_REGION`
-- `BEDROCK_MODEL_ID`
-- `MCP_GATEWAY_URL`
-- `MCP_READ_SERVER_URL`
-- `MCP_TOOL_ENDPOINT`
-- `LOG_LEVEL`
-- `AGENT_NAME`
-- `ENVIRONMENT`
-- `DEFAULT_CLUSTER_ID`
-
-MCP server:
-
-- `KUBE_CONFIG_FILE_PATH`
-- `DEFAULT_CLUSTER_ID`
-- `LOG_LEVEL`
-
-## Docker Build
-
-```bash
-docker build -t devopsai/aws-agent-k8s-read ./runtimes/aws/agents/k8s/read
-docker build -t devopsai/aws-mcp-k8s-read ./runtimes/aws/mcp/k8s/read
-```
-
-## ECR Packaging
-
-```bash
-aws ecr create-repository --repository-name devopsai/aws-agent-k8s-read
-aws ecr create-repository --repository-name devopsai/aws-mcp-k8s-read
-
-aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
-
-docker tag devopsai/aws-agent-k8s-read:latest <account-id>.dkr.ecr.<region>.amazonaws.com/devopsai/aws-agent-k8s-read:latest
-docker tag devopsai/aws-mcp-k8s-read:latest <account-id>.dkr.ecr.<region>.amazonaws.com/devopsai/aws-mcp-k8s-read:latest
-
-docker push <account-id>.dkr.ecr.<region>.amazonaws.com/devopsai/aws-agent-k8s-read:latest
-docker push <account-id>.dkr.ecr.<region>.amazonaws.com/devopsai/aws-mcp-k8s-read:latest
-```
-
-## AgentCore Harness Notes
-
-The agent harness is at `agents/k8s/read/harness.json`. It declares a minimal HTTP runtime, read-only capabilities, MCP server registration, Bedrock configuration placeholders, and an Ollama block for local testing. JSON cannot include comments, so expected fields are documented here instead.
-
-Keep provider/model values configurable with environment variables. Do not bake account IDs, regions, secrets, kubeconfig paths, or model IDs into images.
+Do not hardcode account IDs, runtime ARNs, registry IDs, kubeconfig paths, tokens, or URLs that identify private infrastructure. Put local values in `.env` and keep `.env.example` placeholder-only.

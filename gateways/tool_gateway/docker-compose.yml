@@ -4,7 +4,7 @@ services:
     ports:
       - "${AGENT_GATEWAY_PORT:-8000}:8000"
     environment:
-      DEVOPSAI_TOOL_JWT_SIGNING_KEY: ${DEVOPSAI_TOOL_JWT_SIGNING_KEY:?Set DEVOPSAI_JWT_SIGNING_KEY in .env or pass --env-file ../../runtimes/langraph/.env}
+      DEVOPSAI_TOOL_JWT_SIGNING_KEY: ${DEVOPSAI_TOOL_JWT_SIGNING_KEY:?Set DEVOPSAI_TOOL_JWT_SIGNING_KEY in .env or pass --env-file ../../runtimes/langraph/.env}
       PROCESS_TOOL_CONTEXT: ${PROCESS_TOOL_CONTEXT:-true}
       OPA_URL: http://opa:8181/v1/data/devopsai/agent_gateway/allow
       MCP_K8S_READ_URL: ${MCP_K8S_READ_URL:-http://k8s-read:8001/mcp}
@@ -14,8 +14,6 @@ services:
       MCP_K8S_ACTION_TOOL_NAME_PREFIX: ${MCP_K8S_ACTION_TOOL_NAME_PREFIX:-}
       MCP_K8S_ADMIN_TOOL_NAME_PREFIX: ${MCP_K8S_ADMIN_TOOL_NAME_PREFIX:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-    extra_hosts:
-      - "mcp-jungle.local:192.168.1.137"
     depends_on:
       - opa
 
