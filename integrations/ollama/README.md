@@ -2,7 +2,7 @@
 
 This folder contains the local Docker Compose setup for DevOpsAI AI hosting tools.
 
-See [../docs/setup/ai-hosting.md](../docs/setup/ai-hosting.md) for full setup instructions.
+See [../../docs/setup/ai-hosting.md](../../docs/setup/ai-hosting.md) for full setup instructions.
 
 ## Included Tools
 
@@ -11,7 +11,7 @@ See [../docs/setup/ai-hosting.md](../docs/setup/ai-hosting.md) for full setup in
 ## Start
 
 ```powershell
-docker compose --env-file ..\agents\langraph\.env up -d
+docker compose --env-file ..\..\runtimes\langraph\.env up -d
 ```
 
 ## Endpoints

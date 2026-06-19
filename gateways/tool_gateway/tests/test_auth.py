@@ -9,6 +9,9 @@ from fastapi import HTTPException
 from app.auth import decode_tool_token, extract_bearer_token, normalize_groups
 
 
+TEST_SIGNING_KEY = "test-signing-key-with-at-least-32-bytes"
+
+
 def make_token(secret: str, **claims: object) -> str:
     now = int(time.time())
     payload = {
@@ -40,9 +43,9 @@ def test_normalize_groups() -> None:
 
 
 def test_decode_tool_token_accepts_valid_claims(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("app.auth.DEVOPSAI_TOOL_JWT_SIGNING_KEY", "secret")
+    monkeypatch.setattr("app.auth.DEVOPSAI_TOOL_JWT_SIGNING_KEY", TEST_SIGNING_KEY)
 
-    context = decode_tool_token(make_token("secret"))
+    context = decode_tool_token(make_token(TEST_SIGNING_KEY))
 
     assert context.email == "user@example.com"
     assert context.agent_id == "agent-1"
@@ -59,7 +62,7 @@ def test_decode_tool_token_rejects_missing_secret(monkeypatch: pytest.MonkeyPatc
 
 
 def test_decode_tool_token_rejects_invalid_token(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("app.auth.DEVOPSAI_TOOL_JWT_SIGNING_KEY", "secret")
+    monkeypatch.setattr("app.auth.DEVOPSAI_TOOL_JWT_SIGNING_KEY", TEST_SIGNING_KEY)
 
     with pytest.raises(HTTPException) as exc:
         decode_tool_token("not-a-jwt")

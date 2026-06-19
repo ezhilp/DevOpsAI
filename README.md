@@ -19,10 +19,12 @@ DevOpsAI is designed to:
 
 | Path | Purpose |
 | --- | --- |
-| `agents/` | AI agents and reasoning services. |
-| `ai_hosting/` | Docker Compose setup for local AI tools such as Ollama, Open WebUI, and n8n. |
-| `mcp/` | MCP servers that expose operational data to agents. |
-| `kustomize/` | Kubernetes manifests and overlays for deployment. |
+| `runtimes/` | Agent runtimes, including the local LangGraph runtime and AWS AgentCore-compatible runtimes. |
+| `tools/` | MCP tool servers that expose operational data to agents. |
+| `gateways/` | Authorization and routing gateways for MCP tool access. |
+| `integrations/` | Optional local integrations such as chat UI, OpenWebUI, Ollama, and MCPJungle. |
+| `deploy/` | Kubernetes manifests, Kustomize overlays, and deployment examples. |
+| `infrastructure/` | Infrastructure-as-code modules and examples. |
 | `docs/setup/` | Centralized setup instructions for software, Python, AI hosting, database, cluster, and remote access. |
 
 ## Setup Documentation
@@ -39,10 +41,13 @@ Start here:
 
 Project-specific docs:
 
-* [AI hosting compose file](ai_hosting/README.md)
-* [MCP overview](mcp/README.md)
-* [Kubernetes read MCP server](mcp/k8s-read/README.md)
-* [Kustomize deployment docs](kustomize/docs/lifecycle.md)
+* [Integrations overview](integrations/README.md)
+* [Ollama integration](integrations/ollama/README.md)
+* [OpenWebUI integration](integrations/open_webui/README.md)
+* [MCP tools overview](tools/k8s/README.md)
+* [Kubernetes read MCP server](tools/k8s/read/README.md)
+* [Tool gateway](gateways/tool_gateway/README.md)
+* [Kustomize deployment docs](deploy/mcp/kustomize/docs/lifecycle.md)
 
 ## Current Development Notes
 
@@ -55,7 +60,8 @@ Project-specific docs:
 
 The following capabilities are planned but not expected to be complete in the current stage:
 
-* Policy as code (OCA) integrations.
-* Authentication and authorization.
+
 * Production-grade secret management.
-* Expanded cloud-provider and on-premise MCP integrations.
+* Expanded cloud-provider.
+
+NOTE: Tools like CODEX/CURSOR used to assist coding/documentation.

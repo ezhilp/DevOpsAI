@@ -63,11 +63,18 @@ tests/
 
 The `.env` file should also define the system prompts, inbound API keys, and tool JWT signing settings:
 
+Start from the committed template and fill in local-only values:
+
+```powershell
+Copy-Item runtimes/langraph/.env.example runtimes/langraph/.env
+```
+
 ```env
 SUPERVISOR_SYSTEM_PROMPT="..."
 REASONING_SYSTEM_PROMPT="..."
 ACTION_SYSTEM_PROMPT="..."
 WEBHOOK_TOKEN="..."
+VALIDATE_OPENWEBUI_API_KEY=true
 OPENAI_API_KEY="..."
 VALIDATE_OPENWEBUI_USER_JWT=true
 DEVOPSAI_JWT_SIGNING_KEY="..."
@@ -82,7 +89,7 @@ Prompt values can use escaped newlines such as `\n`; `config.py` converts those 
 From this folder:
 
 ```powershell
-cd agents\langraph
+cd runtimes\langraph
 py -3.12 -m venv venv
 .\venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -94,7 +101,7 @@ pip install -r requirements.txt
 `app.py` runs a smoke prompt through the LangGraph supervisor and prints the selected route, elapsed time, and answer.
 
 ```powershell
-cd agents\langraph
+cd runtimes\langraph
 .\venv\Scripts\Activate.ps1
 $env:PYTHONPATH="."
 python -m app.app
@@ -107,7 +114,7 @@ The smoke prompt currently asks for details about `k3d-devops-ai-agent-0`. Updat
 Start the FastAPI app with Uvicorn:
 
 ```powershell
-cd agents\langraph
+cd runtimes\langraph
 .\venv\Scripts\Activate.ps1
 $env:PYTHONPATH="."
 uvicorn app.server:app --host 127.0.0.1 --port 8000 --reload
@@ -173,7 +180,7 @@ Invoke-RestMethod `
 From this folder:
 
 ```powershell
-cd agents\langraph
+cd runtimes\langraph
 docker compose --env-file .env up --build
 ```
 
@@ -183,16 +190,16 @@ Docker Compose uses the same MCP endpoint variables as local execution: `MCP_K8S
 
 ## Run Open WebUI
 
-Open WebUI is managed from `ai_hosting/docker-compose.yaml` alongside local AI hosting tools.
+OpenWebUI is managed from `integrations/open_webui/docker-compose.yaml`.
 
 ```powershell
-cd ai_hosting
-docker compose --env-file ..\agents\langraph\.env up -d open-webui
+cd integrations\open_webui
+docker compose --env-file ..\..\runtimes\langraph\.env up -d
 ```
 
 The Open WebUI service uses the OpenAI-compatible provider for model discovery. Configure `OPENAI_API_KEY` with the service bearer token and point Open WebUI at `http://host.docker.internal:${AGENT_HOST_PORT:-9000}/v1`, where `/v1/models` advertises `devopsai-supervisor`.
 
-For chat requests that require per-user authorization, import `ai_hosting/open_webui.py` in OpenWebUI under Workspace > Functions and enable the DevOpsAI Pipe. The Pipe signs `X-DevOpsAI-User-JWT` with `DEVOPSAI_JWT_SIGNING_KEY` and forwards chat requests to `/v1/chat/completions`.
+For chat requests that require per-user authorization, import `integrations/open_webui/open_webui.py` in OpenWebUI under Workspace > Functions and enable the DevOpsAI Pipe. The Pipe signs `X-DevOpsAI-User-JWT` with `DEVOPSAI_JWT_SIGNING_KEY` and forwards chat requests to `/v1/chat/completions`.
 
 `VALIDATE_OPENWEBUI_USER_JWT=false` disables signature validation for local development; when disabled, the service still extracts unverified user claims if a JWT is present. DevOpsAI signs a separate MCP tool JWT with `DEVOPSAI_TOOL_JWT_SIGNING_KEY` before loading MCP tools, including the user email, groups, and agent id for downstream authorization.
 
@@ -201,7 +208,7 @@ For chat requests that require per-user authorization, import `ai_hosting/open_w
 Basic import and syntax checks:
 
 ```powershell
-cd agents\langraph
+cd runtimes\langraph
 .\venv\Scripts\Activate.ps1
 $env:PYTHONPATH="."
 python -m compileall app

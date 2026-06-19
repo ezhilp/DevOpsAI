@@ -1,10 +1,21 @@
 # Architecture
 
-OpenWebUI connects to DevOpsAI through the LangGraph FastAPI service. LangGraph validates the OpenWebUI user JWT, calls an external OPA proxy for user/session validation, routes the request through the supervisor and sub-agents, and calls MCP tools through the MCP auth proxy.
+OpenWebUI connects to DevOpsAI through the LangGraph FastAPI service. LangGraph
+validates the OpenWebUI service token, reads the forwarded OpenWebUI user JWT,
+uses an OPA-backed validation hook for user/session authorization, and routes the
+prompt through the supervisor graph.
 
-The MCP auth proxy validates both:
+When an agent needs Kubernetes tools, LangGraph creates a DevOpsAI MCP tool JWT
+that carries the user and agent claims. The downstream MCP layer can be either
+MCPJungle or a gateway/tool_gateway deployment. In the gateway path, the
+tool_gateway uses the OPA engine to evaluate the user, groups, agent id, and
+requested tool before forwarding the request to the MCP server.
+
+The downstream MCP authorization layer validates:
+
 - The user identity and groups forwarded from LangGraph.
-- The agent authorization for the specific MCP tools being called.
+- The selected agent id, such as `REASONING_AGENT_V1` or `ACTION_AGENT_V1`.
+- The requested Kubernetes MCP tool and backend route.
 
 ## Flow
 
@@ -18,19 +29,17 @@ LangGraph FastAPI Service
   |
   |-- validate OpenWebUI service token
   |-- validate OpenWebUI user JWT
-  |-- call external OPA proxy for user/session validation
+  |-- call OPA-backed user/session validation hook
   |-- route prompt through LangGraph supervisor
   |-- select reasoning or action sub-agent
   |-- create DevOpsAI MCP tool JWT with user + agent claims
   v
-MCP Auth Proxy
+MCP Backend
   |
+  |-- option A: MCPJungle
+  |-- option B: gateway/tool_gateway with OPA evaluation
   |-- validate DevOpsAI MCP tool JWT
-  |-- authorize user + groups for requested tool
-  |-- authorize agent id for requested tool
-  v
-MCPJungle
-  |
+  |-- evaluate user, groups, agent id, and requested tool
   v
 MCP Servers
   |
@@ -44,26 +53,44 @@ Kubernetes
 ## CLI Diagram
 
 ```text
-+------------+      +------------------------+      +----------------+
-| OpenWebUI  | ---> | LangGraph FastAPI      | ---> | MCP Auth Proxy |
-+------------+      | - service auth         |      | - user authz   |
-                    | - user JWT validation  |      | - agent authz  |
-                    | - OPA proxy check      |      | - tool authz   |
-                    | - supervisor routing   |      +----------------+
-                    +------------------------+              |
-                                                            v
-                                                    +---------------+
-                                                    | MCPJungle     |
-                                                    +---------------+
-                                                            |
-                                                            v
-                         +----------------+  +----------------+  +----------------+
-                         | k8s-read MCP   |  | k8s-action MCP |  | k8s-admin MCP  |
-                         +----------------+  +----------------+  +----------------+
-                                   \                |                 /
-                                    \               |                /
-                                     v              v               v
-                                            +----------------+
-                                            | Kubernetes API |
-                                            +----------------+
++------------+      +------------------------+      +----------------------+
+| OpenWebUI  | ---> | LangGraph FastAPI      | ---> | MCP Backend          |
++------------+      | - service auth         |      | - MCPJungle or       |
+                    | - user JWT validation  |      |   tool_gateway       |
+                    | - OPA user/session     |      | - tool JWT auth      |
+                    | - supervisor routing   |      | - OPA tool eval      |
+                    | - tool JWT creation    |      +----------------------+
+                    +------------------------+                 |
+                                                             |
+                                +------------------+------------------+
+                                |                                     |
+                                v                                     v
+                        +---------------+                     +---------------+
+                        | MCPJungle     |                     | tool_gateway  |
+                        | direct route  |                     | OPA engine    |
+                        +---------------+                     +---------------+
+                                \                                     /
+                                 \                                   /
+                                  v                                 v
+                 +----------------+  +----------------+  +----------------+
+                 | k8s-read MCP   |  | k8s-action MCP |  | k8s-admin MCP  |
+                 +----------------+  +----------------+  +----------------+
+                           \                |                 /
+                            \               |                /
+                             v              v               v
+                                    +----------------+
+                                    | Kubernetes API |
+                                    +----------------+
 ```
+
+## MCP Routes
+
+The LangGraph runtime loads MCP tools over streamable HTTP:
+
+- `MCP_K8S_READ_URL` for the reasoning agent.
+- `MCP_K8S_ACTION_URL` for action-agent workload changes.
+- `MCP_K8S_ADMIN_URL` for admin-capable action-agent operations.
+
+Each request includes `Authorization: Bearer <DevOpsAI MCP tool JWT>`. That JWT
+contains the user identity, groups, role, and agent id so MCPJungle or
+tool_gateway can make the downstream authorization decision.

@@ -14,6 +14,9 @@ from app.server import (
 )
 
 
+TEST_SIGNING_KEY = "test-signing-key-with-at-least-32-bytes"
+
+
 def make_token(secret: str, role: str = "operator") -> str:
     now = int(time.time())
     return jwt.encode(
@@ -44,7 +47,7 @@ def fake_ctx(authorization: str | None = "Bearer token") -> object:
 
 @pytest.fixture(autouse=True)
 def configure_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("app.auth.DEVOPSAI_TOOL_JWT_SIGNING_KEY", "secret")
+    monkeypatch.setattr("app.auth.DEVOPSAI_TOOL_JWT_SIGNING_KEY", TEST_SIGNING_KEY)
     monkeypatch.setattr("app.server.PROCESS_TOOL_CONTEXT", True)
 
 
@@ -98,7 +101,7 @@ def test_tool_wrapper_invokes_gateway_with_original_parameters(
         fake_authorize_and_invoke_tool,
     )
 
-    token = make_token("secret")
+    token = make_token(TEST_SIGNING_KEY)
     result = asyncio.run(
         action_scale_deployment(
             namespace="default",

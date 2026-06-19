@@ -40,7 +40,7 @@ Run the server:
 uvicorn app.server:app --host 127.0.0.1 --port 8000
 ```
 
-More Python setup details are in [../../docs/setup/python.md](../../docs/setup/python.md).
+More Python setup details are in [../../../docs/setup/python.md](../../../docs/setup/python.md).
 
 ## Docker
 
@@ -73,4 +73,4 @@ server: https://host.docker.internal:6445
 insecure-skip-tls-verify: true
 ```
 
-Use the actual API port from your local cluster configuration. The standard DevOpsAI k3d setup uses `6445`; see [../../docs/setup/cluster.md](../../docs/setup/cluster.md).
+Use the actual API port from your local cluster configuration. The standard DevOpsAI k3d setup uses `6445`; see [../../../docs/setup/cluster.md](../../../docs/setup/cluster.md).

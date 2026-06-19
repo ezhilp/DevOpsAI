@@ -1,18 +1,20 @@
 # AI Hosting Setup
 
-Local AI hosting is defined in `ai_hosting/docker-compose.yaml`.
+Local AI hosting integrations are under `integrations/`.
 
 It currently starts:
 
-* [Ollama](https://ollama.com/) for local LLM hosting.
-* [Open WebUI](https://openwebui.com/) for chat access.
-* [n8n](https://n8n.io/) for workflow automation, webhook handling, and integration flows.
+* [Ollama](https://ollama.com/) from `integrations/ollama` for local LLM hosting.
+* [Open WebUI](https://openwebui.com/) from `integrations/open_webui` for chat access.
 
 ## Start Services
 
 ```powershell
-cd ai_hosting
-docker compose up -d
+cd integrations\ollama
+docker compose --env-file ..\..\runtimes\langraph\.env up -d
+
+cd ..\open_webui
+docker compose --env-file ..\..\runtimes\langraph\.env up -d
 ```
 
 ## Check Endpoints
@@ -20,8 +22,7 @@ docker compose up -d
 | Tool | URL |
 | --- | --- |
 | Ollama | `http://127.0.0.1:11434` |
-| Open WebUI | `http://127.0.0.1:3000` |
-| n8n | `http://127.0.0.1:5678` |
+| Open WebUI | `http://127.0.0.1:4000` |
 
 ## Pull a Local Model
 
@@ -61,13 +62,5 @@ Open WebUI runs on `http://127.0.0.1:3000` and should use Ollama at `http://olla
 
 If running Open WebUI outside Docker, use `http://127.0.0.1:11434`.
 
-## n8n Usage
-
-Use n8n for:
-
-* Chat and webhook entry points.
-* Routing automation events into agent services.
-* Calling MCP-backed APIs or agent APIs.
-* Connecting future integrations such as ticketing, monitoring, cloud, and on-premise systems.
-
-Authentication and production security hardening are later-stage work. Do not expose these local services directly to untrusted networks.
+Authentication and production security hardening are deployment concerns. Do not
+expose these local services directly to untrusted networks.

@@ -23,17 +23,18 @@ netsh advfirewall set allprofiles state on
 
 ## Allow Required Ports
 
-Replace `192.168.1.0/24` with your trusted local subnet.
+Replace `<TRUSTED_CIDR>` with your trusted local subnet, such as a VPN or
+workstation CIDR.
 
 ```powershell
-New-NetFirewallRule -DisplayName "DevOpsAI k3d API" -Direction Inbound -Protocol TCP -LocalPort 6445 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI k3d Ingress HTTP" -Direction Inbound -Protocol TCP -LocalPort 8080 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI k3d Ingress HTTPS" -Direction Inbound -Protocol TCP -LocalPort 8443 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI Open WebUI" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI Ollama" -Direction Inbound -Protocol TCP -LocalPort 11434 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI MCP" -Direction Inbound -Protocol TCP -LocalPort 8000 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI n8n" -Direction Inbound -Protocol TCP -LocalPort 5678 -RemoteAddress 192.168.1.0/24 -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI MongoDB" -Direction Inbound -Protocol TCP -LocalPort 27017 -RemoteAddress 192.168.1.0/24 -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI k3d API" -Direction Inbound -Protocol TCP -LocalPort 6445 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI k3d Ingress HTTP" -Direction Inbound -Protocol TCP -LocalPort 8080 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI k3d Ingress HTTPS" -Direction Inbound -Protocol TCP -LocalPort 8443 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI Open WebUI" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI Ollama" -Direction Inbound -Protocol TCP -LocalPort 11434 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI MCP" -Direction Inbound -Protocol TCP -LocalPort 8000 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI n8n" -Direction Inbound -Protocol TCP -LocalPort 5678 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI MongoDB" -Direction Inbound -Protocol TCP -LocalPort 27017 -RemoteAddress <TRUSTED_CIDR> -Action Allow
 ```
 
 ## Remote Hosts File
