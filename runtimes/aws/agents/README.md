@@ -67,6 +67,26 @@ docker compose up --build
 
 For leaf agents, set `MCP_SERVER_URL` in `runtimes/aws/agents/.env` or in the agent-local `.env`.
 
+## Public MCP URL
+
+For local MCP servers that need to be reachable from AWS AgentCore Gateway or
+AgentCore runtimes, expose the local MCP port with Cloudflare Tunnel:
+
+```powershell
+cloudflared tunnel --url http://localhost:<PORT>
+```
+
+Use the generated `https://...trycloudflare.com` URL as the public MCP endpoint,
+including the MCP path if your server expects one:
+
+```powershell
+MCP_SERVER_URL=https://<generated-subdomain>.trycloudflare.com/mcp
+```
+
+Keep the `cloudflared` process running while the AWS runtime or gateway needs to
+reach the local server. The generated URL changes each time unless you configure
+a named Cloudflare tunnel.
+
 ## Security
 
 Do not hardcode account IDs, runtime ARNs, registry IDs, kubeconfig paths, tokens, or URLs that identify private infrastructure. Put local values in `.env` and keep `.env.example` placeholder-only.

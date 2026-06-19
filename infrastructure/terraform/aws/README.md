@@ -77,6 +77,19 @@ Each gateway creates:
 Gateway URLs are returned in the `mcp_gateways` output. Use the relevant
 `gateway_url` as `MCP_SERVER_URL` for leaf agent runtimes.
 
+For a local MCP server, create a temporary public HTTPS endpoint before setting
+`mcp_gateways[*].targets[*].endpoint`:
+
+```powershell
+cloudflared tunnel --url http://localhost:<PORT>
+```
+
+Use the generated URL with the MCP path, for example:
+
+```hcl
+endpoint = "https://<generated-subdomain>.trycloudflare.com/mcp"
+```
+
 This stack does not create Cedar policies. Use the `policy_update_inputs` output
 from CI or a separate deployment step to create or update policies after the
 runtime, gateway, and policy engine ARNs are known.
