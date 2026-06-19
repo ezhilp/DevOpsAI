@@ -12,12 +12,12 @@ services:
     restart: unless-stopped
 
     # Uncomment if NVIDIA GPU is available.
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
 volumes:
   ollama-data:

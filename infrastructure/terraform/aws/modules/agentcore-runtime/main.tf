@@ -1,6 +1,9 @@
 locals {
   name_prefix         = substr(var.name, 0, 38)
-  ecr_repository_name = coalesce(var.ecr_repository_name, lower(replace(var.name, "_", "-")))
+  runtime_tags        = merge(var.tags, { Name = var.name })
+  role_tags           = merge(var.tags, { Name = "${var.name}-role" })
+  ecr_repository_name = coalesce(var.ecr_repository_name, lower(replace(var.image_name, "_", "-")))
+  ecr_repository_url  = "${var.account_id}.dkr.ecr.${var.region}.amazonaws.com/${local.ecr_repository_name}"
   container_uri       = "${var.account_id}.dkr.ecr.${var.region}.amazonaws.com/${local.ecr_repository_name}:${var.image_tag}"
   log_group_prefix    = "/aws/bedrock-agentcore/runtimes/${var.prefix}"
 
@@ -11,7 +14,7 @@ locals {
 resource "aws_iam_role" "runtime" {
   name_prefix        = "${local.name_prefix}-"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
-  tags               = var.tags
+  tags               = local.role_tags
 }
 
 resource "aws_iam_role_policy" "runtime" {
@@ -32,8 +35,11 @@ resource "aws_bedrockagentcore_agent_runtime" "this" {
   description        = var.description
   role_arn           = aws_iam_role.runtime.arn
   environment_variables = merge(var.environment_variables, {
-    IMAGE_NAME = var.image_name
-    IMAGE_TAG  = var.image_tag
+    ECR_REPOSITORY_NAME = local.ecr_repository_name
+    ECR_REPOSITORY_URL  = local.ecr_repository_url
+    IMAGE_NAME          = var.image_name
+    IMAGE_TAG           = var.image_tag
+    IMAGE_URI           = local.container_uri
   })
 
   agent_runtime_artifact {
@@ -70,7 +76,7 @@ resource "aws_bedrockagentcore_agent_runtime" "this" {
     }
   }
 
-  tags = var.tags
+  tags = local.runtime_tags
 
   depends_on = [
     aws_iam_role_policy.runtime,

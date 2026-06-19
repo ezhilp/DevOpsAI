@@ -44,7 +44,7 @@ variable "protocol" {
 }
 
 variable "image_name" {
-  description = "Container image name used for the default ECR repository name."
+  description = "Container image name used for environment metadata and the default ECR repository name."
   type        = string
 }
 
@@ -54,7 +54,7 @@ variable "image_tag" {
 }
 
 variable "ecr_repository_name" {
-  description = "Optional ECR repository name override. Defaults to the runtime name with underscores converted to hyphens."
+  description = "Optional ECR repository name override. Defaults to image_name with underscores converted to hyphens."
   type        = string
   default     = null
 }

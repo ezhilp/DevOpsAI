@@ -63,3 +63,5 @@ The following capabilities are planned but not expected to be complete in the cu
 
 * Production-grade secret management.
 * Expanded cloud-provider.
+
+NOTE: Tools like CODEX/CURSOR used to assist coding/documentation.

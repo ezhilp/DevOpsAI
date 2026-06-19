@@ -16,7 +16,7 @@ function Import-DotEnv {
     param([string]$Path)
 
     if (-not (Test-Path -LiteralPath $Path)) {
-        throw "Env file not found: $Path. Copy runtimes/aws/.env.example to runtimes/aws/.env and fill in required values."
+        throw "Env file not found: $Path. Copy runtimes/aws/agents/.env.example to runtimes/aws/agents/.env and fill in required values."
     }
 
     Get-Content -LiteralPath $Path | ForEach-Object {
@@ -56,10 +56,10 @@ $repoDefaults = @{
 }
 
 $contextDefaults = @{
-    "k8s-read"   = "agents/k8s/read"
-    "k8s-action" = "agents/k8s/action"
-    "k8s-admin"  = "agents/k8s/admin"
-    "supervisor" = "agents/supervisor"
+    "k8s-read"   = "k8s/read"
+    "k8s-action" = "k8s/action"
+    "k8s-admin"  = "k8s/admin"
+    "supervisor" = "supervisor"
 }
 
 $tagEnvNames = @{

@@ -1,0 +1,1 @@
+Note: S3 bucket or dynamodb are not used maintain state and locking. For production grade add that in terraform.

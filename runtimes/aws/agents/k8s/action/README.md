@@ -28,10 +28,10 @@ This runtime keeps a FastAPI + LangGraph shape and receives an MCP server URL fr
 
 ## Local Compose
 
-Set `MCP_SERVER_URL` in `runtimes/aws/.env` or this directory's `.env` before starting compose.
+Set `MCP_SERVER_URL` in `runtimes/aws/agents/.env` or this directory's `.env` before starting compose.
 
 ```bash
-cd runtimes/aws/k8s/action
+cd runtimes/aws/agents/k8s/action
 docker compose up --build
 ```
 
@@ -52,5 +52,5 @@ Expected `available_tools` includes `k8s_action`; `tool_used` is populated from 
 ## Docker
 
 ```powershell
-.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-action
+.\runtimes\aws\agents\scripts\build-and-push.ps1 -Agent k8s-action
 ```

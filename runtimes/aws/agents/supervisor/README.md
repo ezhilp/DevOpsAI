@@ -42,11 +42,11 @@ The supervisor's AgentCore runtime IAM role needs `bedrock-agentcore:SearchRegis
 ## Local Compose
 
 ```bash
-cd runtimes/aws/supervisor
+cd runtimes/aws/agents/supervisor
 docker compose up --build
 ```
 
-Set `AGENT_REGISTRY_IDS` in `runtimes/aws/.env` or this directory's `.env` before invoking the supervisor.
+Set `AGENT_REGISTRY_IDS` in `runtimes/aws/agents/.env` or this directory's `.env` before invoking the supervisor.
 
 ## Test
 
@@ -61,5 +61,5 @@ Invoke-RestMethod -Uri "http://localhost:8080/invocations" `
 ## Docker
 
 ```powershell
-.\runtimes\aws\scripts\build-and-push.ps1 -Agent supervisor
+.\runtimes\aws\agents\scripts\build-and-push.ps1 -Agent supervisor
 ```

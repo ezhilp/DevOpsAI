@@ -15,10 +15,10 @@ MCP servers are not built from this folder. Pass each leaf agent an external MCP
 Create a local env file from the template:
 
 ```powershell
-Copy-Item runtimes/aws/.env.example runtimes/aws/.env
+Copy-Item runtimes/aws/agents/.env.example runtimes/aws/agents/.env
 ```
 
-Fill in values locally. Do not commit `runtimes/aws/.env`.
+Fill in values locally. Do not commit `runtimes/aws/agents/.env`.
 
 Required for ECR packaging:
 
@@ -38,18 +38,18 @@ Common runtime values:
 The old per-agent `buildAndPush.ps1` scripts were removed. Use the shared script from the repo root:
 
 ```powershell
-.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-read
-.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-action
-.\runtimes\aws\scripts\build-and-push.ps1 -Agent k8s-admin
-.\runtimes\aws\scripts\build-and-push.ps1 -Agent supervisor
+.\runtimes\aws\agents\scripts\build-and-push.ps1 -Agent k8s-read
+.\runtimes\aws\agents\scripts\build-and-push.ps1 -Agent k8s-action
+.\runtimes\aws\agents\scripts\build-and-push.ps1 -Agent k8s-admin
+.\runtimes\aws\agents\scripts\build-and-push.ps1 -Agent supervisor
 ```
 
-The script reads `runtimes/aws/.env`, logs in to ECR, builds with Docker Buildx, uses a registry cache, and pushes the image.
+The script reads `runtimes/aws/agents/.env`, logs in to ECR, builds with Docker Buildx, uses a registry cache, and pushes the image.
 
 Optional overrides:
 
 ```powershell
-.\runtimes\aws\scripts\build-and-push.ps1 `
+.\runtimes\aws\agents\scripts\build-and-push.ps1 `
   -Agent k8s-action `
   -Tag v2 `
   -Repository agentcore/custom-k8s-action-agent `
@@ -58,14 +58,14 @@ Optional overrides:
 
 ## Local Compose
 
-Each agent keeps a local compose file. The compose files load `runtimes/aws/.env` and an optional agent-local `.env`.
+Each agent keeps a local compose file. The compose files load `runtimes/aws/agents/.env` and an optional agent-local `.env`.
 
 ```powershell
-cd runtimes/aws/k8s/action
+cd runtimes/aws/agents/k8s/action
 docker compose up --build
 ```
 
-For leaf agents, set `MCP_SERVER_URL` in `runtimes/aws/.env` or in the agent-local `.env`.
+For leaf agents, set `MCP_SERVER_URL` in `runtimes/aws/agents/.env` or in the agent-local `.env`.
 
 ## Security
 
