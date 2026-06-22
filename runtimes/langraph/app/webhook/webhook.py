@@ -31,8 +31,9 @@ def build_webhook_prompt(request: dict[str, Any]) -> str:
 def validate_webhook_request(request: dict[str, Any]) -> tuple[bool, str]:
     """Dummy approval gate for webhook payload shape.
 
-    Replace this with the final external-system schema/OPA check when the
-    webhook contract is formalized.
+    OPA tool authorization is enforced by the MCP tool gateway. This gate keeps
+    webhook payloads within the current accepted local contract before the
+    action agent is scheduled.
     """
     source = (
         request.get("invoking_system_type")

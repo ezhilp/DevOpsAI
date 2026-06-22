@@ -1,12 +1,12 @@
 # DevOpsAI Tool Gateway
 
-FastAPI-hosted MCP authorization gateway for DevOpsAI agents invoking Kubernetes MCP tool methods.
+FastAPI-hosted MCP authorization gateway for DevOpsAI agents invoking Kubernetes MCP tool methods. OPA authorization is implemented in this gateway and is enabled by default when `PROCESS_TOOL_CONTEXT=true`.
 
 The gateway:
 
 - accepts tool JWTs in the MCP streamable HTTP `Authorization: Bearer <token>` header
 - decodes user, group, role, and agent claims
-- calls OPA before invoking a tool
+- calls OPA before invoking a tool and requires an allow decision
 - forwards authorized calls to the configured downstream Kubernetes MCP servers with the same header
 - exposes same-named MCP tools for the current Kubernetes MCP tool methods
 
@@ -71,7 +71,7 @@ cd gateways/tool_gateway
 docker compose up --build
 ```
 
-OPA is included in `docker-compose.yml` and loads `opa/policy.rego`.
+OPA is included in `docker-compose.yml` and loads `opa/policy.rego`. The gateway sends user claims, group claims, role, agent id, selected tool name, and tool arguments to the policy endpoint configured by `OPA_URL`.
 
 ## Test
 

@@ -2,7 +2,7 @@
 
 Use this only when another machine on your network needs to reach DevOpsAI services running on your development machine.
 
-Do not expose these ports to untrusted networks. Authentication and production hardening are planned for later stages.
+Do not expose these ports to untrusted networks. Local development ports should stay limited to trusted hosts. For MCP tool access, use the OPA-backed tool gateway or an equivalent protected ingress/gateway path before exposing services beyond a trusted development network.
 
 ## Windows Network Profile
 
@@ -30,7 +30,7 @@ workstation CIDR.
 New-NetFirewallRule -DisplayName "DevOpsAI k3d API" -Direction Inbound -Protocol TCP -LocalPort 6445 -RemoteAddress <TRUSTED_CIDR> -Action Allow
 New-NetFirewallRule -DisplayName "DevOpsAI k3d Ingress HTTP" -Direction Inbound -Protocol TCP -LocalPort 8080 -RemoteAddress <TRUSTED_CIDR> -Action Allow
 New-NetFirewallRule -DisplayName "DevOpsAI k3d Ingress HTTPS" -Direction Inbound -Protocol TCP -LocalPort 8443 -RemoteAddress <TRUSTED_CIDR> -Action Allow
-New-NetFirewallRule -DisplayName "DevOpsAI Open WebUI" -Direction Inbound -Protocol TCP -LocalPort 3000 -RemoteAddress <TRUSTED_CIDR> -Action Allow
+New-NetFirewallRule -DisplayName "DevOpsAI Open WebUI" -Direction Inbound -Protocol TCP -LocalPort 4000 -RemoteAddress <TRUSTED_CIDR> -Action Allow
 New-NetFirewallRule -DisplayName "DevOpsAI Ollama" -Direction Inbound -Protocol TCP -LocalPort 11434 -RemoteAddress <TRUSTED_CIDR> -Action Allow
 New-NetFirewallRule -DisplayName "DevOpsAI MCP" -Direction Inbound -Protocol TCP -LocalPort 8000 -RemoteAddress <TRUSTED_CIDR> -Action Allow
 New-NetFirewallRule -DisplayName "DevOpsAI n8n" -Direction Inbound -Protocol TCP -LocalPort 5678 -RemoteAddress <TRUSTED_CIDR> -Action Allow

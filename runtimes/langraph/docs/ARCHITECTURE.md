@@ -2,14 +2,15 @@
 
 OpenWebUI connects to DevOpsAI through the LangGraph FastAPI service. LangGraph
 validates the OpenWebUI service token, reads the forwarded OpenWebUI user JWT,
-uses an OPA-backed validation hook for user/session authorization, and routes the
-prompt through the supervisor graph.
+builds user context for downstream authorization, and routes the prompt through
+the supervisor graph.
 
 When an agent needs Kubernetes tools, LangGraph creates a DevOpsAI MCP tool JWT
 that carries the user and agent claims. The downstream MCP layer can be either
 MCPJungle or a gateway/tool_gateway deployment. In the gateway path, the
-tool_gateway uses the OPA engine to evaluate the user, groups, agent id, and
-requested tool before forwarding the request to the MCP server.
+tool_gateway uses the OPA engine to evaluate the user, groups, role, agent id,
+requested tool, and tool arguments before forwarding the request to the MCP
+server.
 
 The downstream MCP authorization layer validates:
 
@@ -29,7 +30,7 @@ LangGraph FastAPI Service
   |
   |-- validate OpenWebUI service token
   |-- validate OpenWebUI user JWT
-  |-- call OPA-backed user/session validation hook
+  |-- build user context for downstream tool authorization
   |-- route prompt through LangGraph supervisor
   |-- select reasoning or action sub-agent
   |-- create DevOpsAI MCP tool JWT with user + agent claims
@@ -57,7 +58,7 @@ Kubernetes
 | OpenWebUI  | ---> | LangGraph FastAPI      | ---> | MCP Backend          |
 +------------+      | - service auth         |      | - MCPJungle or       |
                     | - user JWT validation  |      |   tool_gateway       |
-                    | - OPA user/session     |      | - tool JWT auth      |
+                    | - user context         |      | - tool JWT auth      |
                     | - supervisor routing   |      | - OPA tool eval      |
                     | - tool JWT creation    |      +----------------------+
                     +------------------------+                 |

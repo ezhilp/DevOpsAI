@@ -201,7 +201,7 @@ The Open WebUI service uses the OpenAI-compatible provider for model discovery. 
 
 For chat requests that require per-user authorization, import `integrations/open_webui/open_webui.py` in OpenWebUI under Workspace > Functions and enable the DevOpsAI Pipe. The Pipe signs `X-DevOpsAI-User-JWT` with `DEVOPSAI_JWT_SIGNING_KEY` and forwards chat requests to `/v1/chat/completions`.
 
-`VALIDATE_OPENWEBUI_USER_JWT=false` disables signature validation for local development; when disabled, the service still extracts unverified user claims if a JWT is present. DevOpsAI signs a separate MCP tool JWT with `DEVOPSAI_TOOL_JWT_SIGNING_KEY` before loading MCP tools, including the user email, groups, and agent id for downstream authorization.
+`VALIDATE_OPENWEBUI_USER_JWT=false` disables signature validation for local development; when disabled, the service still extracts unverified user claims if a JWT is present. DevOpsAI signs a separate MCP tool JWT with `DEVOPSAI_TOOL_JWT_SIGNING_KEY` before loading MCP tools, including the user email, groups, role, and agent id for downstream authorization. When MCP URLs point at `gateways/tool_gateway`, that gateway validates the tool JWT and calls OPA before forwarding the requested MCP tool call.
 
 ## Verify
 
