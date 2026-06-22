@@ -100,10 +100,10 @@ def build_user_context(user_claims: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def validate_openwebui_user_session(user_context: dict[str, Any]) -> None:
-    """Dummy OPA-backed session validation hook.
+    """Local user-session validation hook.
 
-    Replace this with the external OPA authorization API call once that
-    contract is available.
+    OPA tool authorization is enforced by the MCP tool gateway. This hook is
+    reserved for service-local user/session checks before a tool JWT is issued.
     """
     if user_context.get("blocked") is True:
         raise HTTPException(status_code=403, detail="OpenWebUI user session is not authorized")

@@ -15,7 +15,7 @@ Recommended setup order:
 
 | Service | Default URL | Purpose |
 | --- | --- | --- |
-| Open WebUI | `http://127.0.0.1:3000` | Chat UI connected to local LLM hosting. |
+| Open WebUI | `http://127.0.0.1:4000` | Chat UI connected to local LLM hosting. |
 | Ollama | `http://127.0.0.1:11434` | Local model hosting. |
 | n8n | `http://127.0.0.1:5678` | Workflow, webhook, and automation orchestration. |
 | MongoDB | `mongodb://127.0.0.1:27017` | Local knowledge-base style document storage. |
@@ -25,4 +25,4 @@ Recommended setup order:
 
 DevOpsAI combines chat, webhooks, knowledge-base lookup, and MCP-based operational data gathering. MCP servers should expose trusted details from infrastructure systems such as Kubernetes, on-premise tools, and cloud providers so agents can reduce manual DevOps effort for developer support and monitoring.
 
-OCP integration and authentication are planned later and should not be treated as complete current-stage features.
+For the current Kubernetes path, LangGraph signs MCP tool context and the tool gateway evaluates that context through OPA before forwarding authorized requests to downstream MCP servers. OCP-specific integration is planned later and should not be treated as a complete current-stage feature.

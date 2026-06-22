@@ -58,7 +58,7 @@ Invoke-RestMethod `
 
 ## Connect Open WebUI to Ollama
 
-Open WebUI runs on `http://127.0.0.1:3000` and should use Ollama at `http://ollama:11434` when both services run inside the same Docker Compose network.
+Open WebUI runs on `http://127.0.0.1:4000` and should use Ollama at `http://ollama:11434` when both services run inside the same Docker Compose network.
 
 If running Open WebUI outside Docker, use `http://127.0.0.1:11434`.
 
